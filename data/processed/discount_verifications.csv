@@ -1,0 +1,24 @@
+product_id,product_name,platform,offered_price,reference_mrp,claimed_discount_pct,historical_mean_price,real_saving_vs_mean_pct,discount_status,risk_score,is_fake,verdict
+1,Amul Taaza Milk,Blinkit,68.0,72.0,5.56,68.06,0.09,NORMAL_PRICE,30.0,False,Normal Market Price. Price (INR 68.00) aligns with historical average (INR 68.06).
+1,Amul Taaza Milk,Zepto,65.0,72.0,9.72,64.91,-0.14,FAKE_DISCOUNT,80.0,True,"Deceptive Discount Detected! Claimed 9.7% discount against MRP (INR 72.00), but price (INR 65.00) provides zero savings compared to historical normal (INR 64.91)."
+1,Amul Taaza Milk,Instamart,70.0,72.0,2.78,69.82,-0.26,NORMAL_PRICE,30.0,False,Normal Market Price. Price (INR 70.00) aligns with historical average (INR 69.82).
+1,Amul Taaza Milk,Flipkart Minutes,67.0,72.0,6.94,67.02,0.03,NORMAL_PRICE,30.0,False,Normal Market Price. Price (INR 67.00) aligns with historical average (INR 67.02).
+2,Aashirvaad Atta,Blinkit,265.0,285.0,7.02,265.21,0.08,NORMAL_PRICE,30.0,False,Normal Market Price. Price (INR 265.00) aligns with historical average (INR 265.21).
+2,Aashirvaad Atta,Zepto,259.0,285.0,9.12,258.46,-0.21,FAKE_DISCOUNT,80.0,True,"Deceptive Discount Detected! Claimed 9.1% discount against MRP (INR 285.00), but price (INR 259.00) provides zero savings compared to historical normal (INR 258.46)."
+2,Aashirvaad Atta,Instamart,272.0,285.0,4.56,271.99,-0.0,NORMAL_PRICE,30.0,False,Normal Market Price. Price (INR 272.00) aligns with historical average (INR 271.99).
+2,Aashirvaad Atta,Flipkart Minutes,262.0,285.0,8.07,261.02,-0.38,FAKE_DISCOUNT,80.0,True,"Deceptive Discount Detected! Claimed 8.1% discount against MRP (INR 285.00), but price (INR 262.00) provides zero savings compared to historical normal (INR 261.02)."
+3,Tata Salt,Blinkit,28.0,32.0,12.5,27.91,-0.32,FAKE_DISCOUNT,80.0,True,"Deceptive Discount Detected! Claimed 12.5% discount against MRP (INR 32.00), but price (INR 28.00) provides zero savings compared to historical normal (INR 27.91)."
+3,Tata Salt,Zepto,27.0,32.0,15.62,27.08,0.3,NORMAL_PRICE,30.0,False,Normal Market Price. Price (INR 27.00) aligns with historical average (INR 27.08).
+3,Tata Salt,Instamart,29.0,32.0,9.38,29.11,0.38,NORMAL_PRICE,30.0,False,Normal Market Price. Price (INR 29.00) aligns with historical average (INR 29.11).
+3,Tata Salt,Flipkart Minutes,28.0,32.0,12.5,27.92,-0.29,FAKE_DISCOUNT,80.0,True,"Deceptive Discount Detected! Claimed 12.5% discount against MRP (INR 32.00), but price (INR 28.00) provides zero savings compared to historical normal (INR 27.92)."
+4,Tata Tea,Blinkit,145.0,155.0,6.45,144.99,-0.01,NORMAL_PRICE,30.0,False,Normal Market Price. Price (INR 145.00) aligns with historical average (INR 144.99).
+4,Tata Tea,Zepto,142.0,155.0,8.39,142.45,0.32,NORMAL_PRICE,30.0,False,Normal Market Price. Price (INR 142.00) aligns with historical average (INR 142.45).
+4,Tata Tea,Instamart,148.0,155.0,4.52,148.38,0.26,NORMAL_PRICE,30.0,False,Normal Market Price. Price (INR 148.00) aligns with historical average (INR 148.38).
+5,Maggi 2-Minute Noodles,Blinkit,14.0,16.0,12.5,13.93,-0.5,FAKE_DISCOUNT,80.0,True,"Deceptive Discount Detected! Claimed 12.5% discount against MRP (INR 16.00), but price (INR 14.00) provides zero savings compared to historical normal (INR 13.93)."
+5,Maggi 2-Minute Noodles,Zepto,14.0,16.0,12.5,13.98,-0.14,FAKE_DISCOUNT,80.0,True,"Deceptive Discount Detected! Claimed 12.5% discount against MRP (INR 16.00), but price (INR 14.00) provides zero savings compared to historical normal (INR 13.98)."
+5,Maggi 2-Minute Noodles,Instamart,15.0,16.0,6.25,14.95,-0.33,NORMAL_PRICE,30.0,False,Normal Market Price. Price (INR 15.00) aligns with historical average (INR 14.95).
+5,Maggi 2-Minute Noodles,Flipkart Minutes,14.0,16.0,12.5,13.99,-0.07,FAKE_DISCOUNT,80.0,True,"Deceptive Discount Detected! Claimed 12.5% discount against MRP (INR 16.00), but price (INR 14.00) provides zero savings compared to historical normal (INR 13.99)."
+6,Parle-G Biscuits,Blinkit,25.0,25.0,0.0,24.97,-0.12,NORMAL_PRICE,30.0,False,Normal Market Price. Price (INR 25.00) aligns with historical average (INR 24.97).
+6,Parle-G Biscuits,Zepto,24.0,25.0,4.0,24.05,0.21,NORMAL_PRICE,30.0,False,Normal Market Price. Price (INR 24.00) aligns with historical average (INR 24.05).
+6,Parle-G Biscuits,Instamart,24.0,25.0,4.0,23.97,-0.13,NORMAL_PRICE,30.0,False,Normal Market Price. Price (INR 24.00) aligns with historical average (INR 23.97).
+6,Parle-G Biscuits,Flipkart Minutes,26.0,28.6,9.09,26.09,0.34,NORMAL_PRICE,30.0,False,Normal Market Price. Price (INR 26.00) aligns with historical average (INR 26.09).

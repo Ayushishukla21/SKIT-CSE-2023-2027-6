@@ -1,0 +1,13 @@
+product_id,product_name,category,alternative_product,recommendation_type,health_benefit,estimated_price,price_diff_inr
+1,Amul Taaza Milk,Dairy,Amul Cow Milk / Low Fat,HEALTHIER_SWAP,"Lower saturated fat, easier digestion",66.64,-1.36
+1,Amul Taaza Milk,Dairy,Mother Dairy Toned Milk,BUDGET_ALTERNATIVE,Identical nutritional profile,65.28,-2.72
+2,Aashirvaad Atta,Staples,Aashirvaad Multigrain Atta,HEALTHIER_SWAP,"Higher dietary fibre (chana, oat, soya)",304.75,39.75
+2,Aashirvaad Atta,Staples,Fortune Chakki Fresh Atta,BUDGET_ALTERNATIVE,High fiber 100% whole wheat at lower price,243.8,-21.2
+3,Tata Salt,Staples,Tata Salt Lite (15% Low Sodium),HEALTHIER_SWAP,15% less sodium for blood pressure management,36.4,8.4
+3,Tata Salt,Staples,Aashirvaad Iodized Salt,BUDGET_ALTERNATIVE,Equivalent iodine fortification,25.2,-2.8
+4,Tata Tea,Beverages,Tata Tea Gold (Natural Green Tea Blend),HEALTHIER_SWAP,Rich in natural tea flavonoids and antioxidants,174.0,29.0
+4,Tata Tea,Beverages,Wagh Bakri Leaf Tea,BUDGET_ALTERNATIVE,"Strong aroma, lower cost per brew",137.75,-7.25
+5,Maggi 2-Minute Noodles,Packaged Food,Maggi Nutri-Licious Atta / Oats Noodles,HEALTHIER_SWAP,"Baked whole grain, high fibre, lower sodium",18.9,4.9
+5,Maggi 2-Minute Noodles,Packaged Food,Yippee Power Up Noodles,BUDGET_ALTERNATIVE,Vegetable infused wheat noodle alternative,13.02,-0.98
+6,Parle-G Biscuits,Snacks,NutriChoice Digestive / Oats Biscuits,HEALTHIER_SWAP,"Zero trans-fat, high dietary fibre, low sugar",30.8,8.8
+6,Parle-G Biscuits,Snacks,Sunfeast Glucose Biscuits,BUDGET_ALTERNATIVE,Identical energy formulation at value pricing,19.8,-2.2

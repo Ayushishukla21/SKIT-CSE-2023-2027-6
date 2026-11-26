@@ -1,0 +1,4 @@
+scenario_name,budget_inr,best_platform,best_net_cost,savings_vs_worst,recommended_strategy,strategy_summary
+Weekly Essentials,600.0,Zepto,416.0,25.0,SINGLE_STORE_ORDER,Order entire basket on Zepto for lowest net cost: INR 416.00 (saves INR 25.00 vs Instamart).
+Tea & Snacks Basket,350.0,Zepto,232.0,29.0,SINGLE_STORE_ORDER,Order entire basket on Zepto for lowest net cost: INR 232.00 (saves INR 29.00 vs Instamart).
+Single Student Basket,200.0,Zepto,150.0,15.0,SINGLE_STORE_ORDER,Order entire basket on Zepto for lowest net cost: INR 150.00 (saves INR 15.00 vs Instamart).

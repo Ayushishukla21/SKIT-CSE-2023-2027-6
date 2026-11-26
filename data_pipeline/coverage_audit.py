@@ -12,7 +12,7 @@ from __future__ import annotations
 from datetime import datetime, timedelta
 from pathlib import Path
 import sys
-from typing import Dict, List, Tuple
+from typing import Any, Dict, List, Optional, Tuple
 import pandas as pd
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -25,8 +25,13 @@ CLEAN_CSV = PROCESSED_DIR / "historical_prices_clean.csv"
 COVERAGE_CSV = PROCESSED_DIR / "dataset_coverage_summary.csv"
 
 
-def audit_coverage(df: pd.DataFrame) -> Tuple[pd.DataFrame, Dict[str, Any]]:
+def audit_coverage(df: Optional[pd.DataFrame] = None) -> Tuple[pd.DataFrame, Dict[str, Any]]:
     """Audit observation counts and availability per product-platform combination."""
+    if df is None:
+        if not CLEAN_CSV.exists():
+            raise FileNotFoundError(f"{CLEAN_CSV} does not exist.")
+        df = pd.read_csv(CLEAN_CSV)
+
     # Ensure datetime parsing
     df = df.copy()
     df["recorded_dt"] = pd.to_datetime(df["recorded_at"])

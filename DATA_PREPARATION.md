@@ -274,4 +274,86 @@ Monitors price fluctuations, competitor spreads, and budget thresholds (`data_pi
    - Detection logic is cleanly separated from delivery mechanisms.
    - Saves active deals and price drops to `data/processed/active_alerts.csv`.
 
+---
+
+## 18. Fake Discount & Artificial Price Hike Detection (SRS Process 4.0)
+
+### Purpose
+Implements algorithmic auditing (`data_pipeline/fake_discount_detector.py`) to detect deceptive marketing in quick-commerce apps, where vendors artificially inflate reference MRPs or raise base prices prior to promotional events.
+
+### Capabilities & Classification Rules
+1. **Promotional Authenticity Verification:**
+   - Compares promotional retail price against:
+     - Declared reference MRP (claimed discount %).
+     - 30-day historical moving average ($\mu_{\text{historical}}$).
+     - 30-day historical price band ($P_{\min}, P_{\max}$).
+2. **Classification Categories:**
+   - `GENUINE_DEAL`: Retail price is genuinely $\ge 3\%$ below 30-day historical mean ($P < \mu_{30} \times 0.97$). Risk Score $\le 20\%$.
+   - `NORMAL_PRICE`: Retail price falls within expected historical variance ($\pm 3\%$). Risk Score $\approx 30\%$.
+   - `FAKE_DISCOUNT`: Claimed discount exists against inflated MRP, but retail price is at or above historical average ($P \ge \mu_{30}$). Risk Score $\approx 80\%$.
+   - `PRICE_HIKE_DISGUISED_AS_SALE`: Retail price is actually $\ge 5\%$ higher than historical average ($P > \mu_{30} \times 1.05$), despite sale banners. Risk Score $\ge 90\%$.
+3. **Audit Export:**
+   - Exports verification logs to `data/processed/discount_verifications.csv`.
+
+---
+
+## 19. Personalized & Healthier Grocery Recommendations (SRS Chapter 2 & 5)
+
+### Purpose
+Implements tailored grocery substitutions (`data_pipeline/personalized_recommendations.py`) inspired by literature review research papers (*A Machine Learning Algorithm for Personalized Healthy Grocery Product Recommendations, 2025*).
+
+### Capabilities & User Preference Profiles
+1. **User Profiling Modes:**
+   - `BUDGET_CONSCIOUS`: Recommends equal-utility brand alternatives with lower cost per unit (e.g. Fortune Chakki Fresh Atta vs Aashirvaad, Mother Dairy vs Amul).
+   - `HEALTH_FIRST`: Recommends nutritionally superior alternatives (e.g. low-sodium salt, whole wheat/multigrain flours, nutrient-dense breakfast options).
+   - `BALANCED`: Presents both nutritional upgrades and value alternatives with estimated price impacts.
+2. **Catalog Metadata:**
+   - Enhanced product catalog with health scores ($1 - 10$), nutritional tags, and relative price multipliers.
+3. **Alternatives Export:**
+   - Automatically exports alternative mappings to `data/processed/personalized_alternatives.csv`.
+
+---
+
+## 20. Advanced Basket Optimizer with Delivery Fee & Threshold Analysis
+
+### Purpose
+Extends budget planning (`data_pipeline/basket_optimizer.py`) by modeling the real-world economics of quick-commerce grocery orders, incorporating platform delivery fees, free-delivery thresholds, and threshold filler opportunities.
+
+### Capabilities & Decision Logic
+1. **True Net Cost Modeling:**
+   - $\text{Net Total Cost} = \text{Basket Subtotal} + \text{Platform Delivery Fee}$
+   - Applies live fee structures:
+     - **Blinkit:** Base delivery ₹18, free delivery at ₹199.
+     - **Zepto:** Base delivery ₹15, free delivery at ₹199.
+     - **Instamart:** Base delivery ₹20, free delivery at ₹249.
+     - **Flipkart Minutes:** Base delivery ₹15, free delivery at ₹199.
+2. **Split-Cart Feasibility Check:**
+   - Splitting orders across multiple stores incurs multiple delivery fees. A multi-store split cart is only recommended if net item savings exceed additional delivery charges ($\Delta \text{Savings} > \sum \text{Fees} + ₹10$).
+3. **Threshold Filler Optimization:**
+   - When a cart subtotal is near the free delivery threshold (e.g., ₹185 on Blinkit, gap ₹14 vs ₹18 delivery fee), the engine recommends adding an essential household item (e.g., Maggi ₹14 or Salt ₹28) so the user gains a physical product instead of paying delivery charges.
+4. **Scenario Export:**
+   - Saves evaluated household shopping scenarios to `data/processed/optimized_baskets.csv`.
+
+---
+
+## 21. Master End-to-End Orchestration Pipeline (`data_pipeline/run_pipeline.py`)
+
+### Execution
+Run the entire autonomous data engineering, ML modeling, and decision analytics suite in a single command:
+```bash
+python data_pipeline/run_pipeline.py
+```
+This script executes:
+1. Data preparation & cleaning (`prepare_historical_data.py`)
+2. Dataset coverage audit (`coverage_audit.py`)
+3. Time-series feature engineering (`feature_engineering.py`)
+4. Historical price & volatility analysis (`price_analysis.py`)
+5. ML price prediction model training (`price_prediction_model.py`)
+6. Promotional & fake discount verification (`fake_discount_detector.py`)
+7. Smart cross-platform recommendations (`recommendation_engine.py`)
+8. Personalized healthy & budget alternatives (`personalized_recommendations.py`)
+9. Basket & delivery threshold optimization (`basket_optimizer.py`)
+10. Deal & price drop alert detection (`alert_engine.py`)
+
+
 

@@ -30,7 +30,7 @@ CLEAN_CSV = PROCESSED_DIR / "historical_prices_clean.csv"
 ML_READY_CSV = PROCESSED_DIR / "ml_ready_prices.csv"
 
 
-def generate_ml_features(clean_df: pd.DataFrame) -> pd.DataFrame:
+def generate_ml_features(clean_df: Optional[pd.DataFrame] = None) -> pd.DataFrame:
     """Generate historical time-series features without data leakage.
 
     Rules:
@@ -39,6 +39,11 @@ def generate_ml_features(clean_df: pd.DataFrame) -> pd.DataFrame:
     - If available = False, price is NaN (never 0).
     - First observation of any series has NaN previous price and changes.
     """
+    if clean_df is None:
+        if not CLEAN_CSV.exists():
+            raise FileNotFoundError(f"{CLEAN_CSV} does not exist.")
+        clean_df = pd.read_csv(CLEAN_CSV)
+
     df = clean_df.copy()
 
     # 1. Ensure chronological ordering
