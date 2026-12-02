@@ -1,0 +1,3 @@
+product_id,product_name,platform_id,platform,offer_title,discount_amount_inr,listed_price_inr,post_offer_price_inr,best_competitor_price_inr,becomes_cheapest_with_offer
+2,Aashirvaad Atta,1,Blinkit,Flat ₹10 off,10.0,265.0,255.0,259.0,True
+6,Parle-G Biscuits,3,Instamart,Save ₹2,2.0,24.0,22.0,24.0,True

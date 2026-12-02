@@ -1,0 +1,103 @@
+[
+  {
+    "query": "Where is Amul milk cheapest?",
+    "intent": "CHEAPEST_PLATFORM",
+    "confidence": 0.904,
+    "entities": {
+      "products": [
+        {
+          "product_id": 1,
+          "quantity": 1
+        }
+      ],
+      "platform_id": null,
+      "budget": null,
+      "days": 7
+    },
+    "reply": "Recommended: Purchase Amul Taaza Milk on Zepto for INR 65.00. You save INR 5.00 (7.1%) compared to Instamart. Advice: BUY_AS_NEEDED (Price is stable around historical normal)."
+  },
+  {
+    "query": "Predict Tata Salt price for next 7 days",
+    "intent": "PRICE_PREDICTION",
+    "confidence": 0.92,
+    "entities": {
+      "products": [
+        {
+          "product_id": 3,
+          "quantity": 1
+        }
+      ],
+      "platform_id": null,
+      "budget": null,
+      "days": 7
+    },
+    "reply": "7-Day ML Forecast for Tata Salt on Zepto: Current INR 26.77 -> Projected Avg INR 26.62 (-0.6%). Recommendation: BUY_AS_NEEDED \u2014 Prices are expected to remain stable (~-0.6%) over the next 7 days around INR 26.62."
+  },
+  {
+    "query": "Is Amul milk at price 71 with MRP 85 a fake discount on Blinkit?",
+    "intent": "FAKE_DISCOUNT_CHECK",
+    "confidence": 0.95,
+    "entities": {
+      "products": [
+        {
+          "product_id": 1,
+          "quantity": 1
+        }
+      ],
+      "platform_id": 1,
+      "budget": null,
+      "days": 7
+    },
+    "reply": "[FAKE_DISCOUNT | Risk: 80.0%] Deceptive Discount Detected! Claimed 16.5% discount against MRP (INR 85.00), but price (INR 71.00) provides zero savings compared to historical normal (INR 68.06)."
+  },
+  {
+    "query": "Suggest healthier alternative for Maggi noodles",
+    "intent": "HEALTHY_BUDGET_ALTERNATIVES",
+    "confidence": 0.92,
+    "entities": {
+      "products": [
+        {
+          "product_id": 5,
+          "quantity": 1
+        }
+      ],
+      "platform_id": null,
+      "budget": null,
+      "days": 7
+    },
+    "reply": "Personalized HEALTH_FIRST alternatives for Maggi 2-Minute Noodles: Maggi Nutri-Licious Atta / Oats Noodles (HEALTHIER_SWAP, Est. INR 18.90: Baked whole grain, high fibre, lower sodium)"
+  },
+  {
+    "query": "Plan budget of 500 for 2 milk and 1 atta",
+    "intent": "BUDGET_PLANNING",
+    "confidence": 0.92,
+    "entities": {
+      "products": [
+        {
+          "product_id": 1,
+          "quantity": 2
+        },
+        {
+          "product_id": 2,
+          "quantity": 1
+        }
+      ],
+      "platform_id": null,
+      "budget": 500.0,
+      "days": 7
+    },
+    "reply": "Budget Plan (Limit: INR 500.00): Best store is Zepto with item subtotal INR 389.00 (WITHIN_BUDGET, remaining INR 111.00). With delivery fees factored: Order entire basket on Zepto for lowest net cost: INR 389.00 (saves INR 23.00 vs Instamart)."
+  },
+  {
+    "query": "Show best deals today",
+    "intent": "ACTIVE_DEALS_ALERTS",
+    "confidence": 0.9,
+    "entities": {
+      "products": [],
+      "platform_id": null,
+      "budget": null,
+      "days": 7
+    },
+    "reply": "Top Active Deals: Parle-G Biscuits on Zepto (Save 7.69%); Amul Taaza Milk on Zepto (Save 7.14%); Tata Salt on Zepto (Save 6.9%). Also found 2 platform promo offers and 6 active monitoring alerts."
+  }
+]

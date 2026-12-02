@@ -339,21 +339,55 @@ Extends budget planning (`data_pipeline/basket_optimizer.py`) by modeling the re
 ## 21. Master End-to-End Orchestration Pipeline (`data_pipeline/run_pipeline.py`)
 
 ### Execution
-Run the entire autonomous data engineering, ML modeling, and decision analytics suite in a single command:
+Run the entire autonomous data engineering, ML modeling, NLP chatbot, and decision analytics suite in a single command:
 ```bash
 python data_pipeline/run_pipeline.py
 ```
-This script executes:
+This script executes 12 sequential stages:
 1. Data preparation & cleaning (`prepare_historical_data.py`)
 2. Dataset coverage audit (`coverage_audit.py`)
-3. Time-series feature engineering (`feature_engineering.py`)
+3. Time-series feature engineering (`feature_engineering.py` & `price_feature_engineering.py`)
 4. Historical price & volatility analysis (`price_analysis.py`)
-5. ML price prediction model training (`price_prediction_model.py`)
+5. ML price prediction model training on full 917-row dataset (`price_prediction_model.py`)
 6. Promotional & fake discount verification (`fake_discount_detector.py`)
-7. Smart cross-platform recommendations (`recommendation_engine.py`)
-8. Personalized healthy & budget alternatives (`personalized_recommendations.py`)
-9. Basket & delivery threshold optimization (`basket_optimizer.py`)
-10. Deal & price drop alert detection (`alert_engine.py`)
+7. Platform offer & cart coupon evaluation (`offer_evaluator.py`)
+8. Smart cross-platform recommendations (`recommendation_engine.py`)
+9. Personalized healthy & budget alternatives (`personalized_recommendations.py`)
+10. Basket & delivery threshold optimization (`basket_optimizer.py`)
+11. Deal & price drop alert detection (`alert_engine.py`)
+12. NLP Chatbot multi-intent verification & unified JSON insights export (`chatbot_engine.py` -> `data/processed/shopping_insights_summary.json`)
+
+---
+
+## 22. Offer & Coupon Impact Evaluator (`data_pipeline/offer_evaluator.py`)
+
+### Purpose
+Evaluates active platform offers (`data/processed/processed_offers.csv`) and cart-level coupon threshold policies (`BLINKIT20`, `ZEPTO25`, `INSTA30`, `FMINUTES15`), computing whether active promotions change the cheapest platform winner.
+- Exports structured offer impacts to `data/processed/offer_analysis.csv`.
+
+---
+
+## 23. NLP AI Grocery Shopping Chatbot (`data_pipeline/chatbot_engine.py`)
+
+### Purpose
+Implements the conversational NLP assistant (`SmartCartChatbot`) assigned under Form-1 and SRS Chapter 2 using Scikit-learn `TfidfVectorizer` + cosine similarity intent classification and regex/canonical entity extraction.
+
+### Supported Intents
+- `CHEAPEST_PLATFORM` — Finds best platform and cross-store savings for a product.
+- `PRICE_PREDICTION` — Invokes `SmartCartPricePredictor.predict_with_buying_advice()` for 7/30-day forecasts and `BUY_NOW` vs `WAIT` guidance.
+- `FAKE_DISCOUNT_CHECK` — Audits offered price vs claimed MRP and historical averages.
+- `HEALTHY_BUDGET_ALTERNATIVES` — Suggests `HEALTH_FIRST`, `BUDGET_CONSCIOUS`, or `BALANCED` substitutions.
+- `BUDGET_PLANNING` — Parses natural-language item quantities and budget limits into optimized basket plans with delivery fee evaluation.
+- `ACTIVE_DEALS_ALERTS` — Surfaces top cross-platform deals, active offers, and monitoring alerts.
+- Exports sample multi-intent QA traces to `data/processed/chatbot_sample_responses.json`.
+
+### Updated Full-Dataset ML Evaluation (917 Available Observations, Chronological 595 Train / 322 Test)
+| Algorithm | MAE (INR) | MSE | RMSE (INR) | R² Score |
+|---|---|---|---|---|
+| **Linear Regression** | 1.7463 | 6.6912 | 2.5867 | 0.9992 |
+| **Decision Tree Regressor** | 1.6459 | 4.9257 | 2.2194 | 0.9994 |
+| **Random Forest Regressor** (Selected Best) | **1.5998** | **4.6425** | **2.1546** | **0.9994** |
+
 
 
 

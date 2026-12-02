@@ -368,6 +368,64 @@ class SmartCartPricePredictor:
 
         return predictions
 
+    def predict_with_buying_advice(
+        self,
+        product_id: int,
+        platform_id: int,
+        history: List[Dict[str, Any]],
+        days: int = 7,
+    ) -> Dict[str, Any]:
+        """Generate price forecast along with Buy-Now vs Wait purchasing guidance."""
+        predictions = self.predict(
+            product_id=product_id,
+            platform_id=platform_id,
+            history=history,
+            days=days,
+        )
+        current_price = float(history[-1]["price"])
+        predicted_prices = [p["predicted_price"] for p in predictions]
+        avg_predicted = round(float(np.mean(predicted_prices)), 2)
+        min_entry = min(predictions, key=lambda p: p["predicted_price"])
+        max_entry = max(predictions, key=lambda p: p["predicted_price"])
+
+        expected_change_inr = round(avg_predicted - current_price, 2)
+        expected_change_pct = round((expected_change_inr / current_price) * 100, 2) if current_price > 0 else 0.0
+
+        if expected_change_pct >= 1.0:
+            decision = "BUY_NOW"
+            reason = (
+                f"Prices are projected to rise by ~{expected_change_pct:.1f}% over the next {days} days "
+                f"(avg INR {avg_predicted:.2f} vs current INR {current_price:.2f}). Buying now locks in savings."
+            )
+        elif expected_change_pct <= -1.0:
+            decision = "WAIT"
+            reason = (
+                f"Prices are projected to dip by ~{abs(expected_change_pct):.1f}% over the next {days} days. "
+                f"Lowest predicted price is INR {min_entry['predicted_price']:.2f} around {min_entry['date']}."
+            )
+        else:
+            decision = "BUY_AS_NEEDED"
+            reason = (
+                f"Prices are expected to remain stable (~{expected_change_pct:+.1f}%) over the next {days} days "
+                f"around INR {avg_predicted:.2f}."
+            )
+
+        return {
+            "product_id": product_id,
+            "platform_id": platform_id,
+            "days": days,
+            "current_price": round(current_price, 2),
+            "avg_predicted_price": avg_predicted,
+            "min_predicted_price": min_entry["predicted_price"],
+            "best_date_to_buy": min_entry["date"],
+            "max_predicted_price": max_entry["predicted_price"],
+            "expected_change_inr": expected_change_inr,
+            "expected_change_pct": expected_change_pct,
+            "decision": decision,
+            "reason": reason,
+            "predictions": predictions,
+        }
+
 
 def train_and_save_pipeline(
     dataset_path: Optional[Path] = None,
