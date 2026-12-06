@@ -45,6 +45,7 @@ from data_pipeline.personalized_recommendations import generate_alternatives_rep
 from data_pipeline.basket_optimizer import AdvancedBasketOptimizer
 from data_pipeline.alert_engine import SmartAlertEngine
 from data_pipeline.chatbot_engine import SmartCartChatbot
+from validate_dataset import validate_historical_dataset
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
 logger = logging.getLogger("SmartCartPipeline")
@@ -106,6 +107,8 @@ def run_full_pipeline(export_summary: bool = True) -> Dict[str, Any]:
         "test_mae": best_metrics.get("mae"),
         "test_rmse": best_metrics.get("rmse"),
         "test_r2": best_metrics.get("r2_score"),
+        "overall_mean_mape_pct": metadata.get("overall_mean_mape_pct"),
+        "time_series_cv": metadata.get("time_series_cv"),
     }
     print(
         f"      Best ML Model: {best_algo} on {metadata.get('dataset_rows')} rows "
@@ -157,6 +160,12 @@ def run_full_pipeline(export_summary: bool = True) -> Dict[str, Any]:
     qa_results = bot.export_sample_qa()
     summary["step_12_chatbot"] = {"sample_queries_verified": len(qa_results)}
     print(f"      Verified {len(qa_results)} multi-intent chatbot responses.")
+
+    clean_csv = BASE_DIR / "data" / "processed" / "historical_prices_clean.csv"
+    val_passed, _, val_issues = validate_historical_dataset(clean_csv)
+    summary["dataset_validation_passed"] = bool(val_passed)
+    if not val_passed:
+        logger.warning(f"Dataset validation reported issues: {val_issues}")
 
     elapsed = round(time.time() - start_time, 2)
     summary["total_pipeline_time_sec"] = elapsed

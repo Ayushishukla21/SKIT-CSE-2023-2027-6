@@ -22,7 +22,7 @@ class TestOfferEvaluator(unittest.TestCase):
         self.evaluator = OfferEvaluator()
 
     def test_get_active_offers_loads_catalog_offers(self):
-        """Verify active offers from processed_offers.csv are parsed accurately."""
+        """Verify active offers follow API_CONTRACT.md 2.2 (final_selling_price is not double-discounted)."""
         offers = self.evaluator.get_active_offers()
         self.assertGreaterEqual(len(offers), 2)
         for o in offers:
@@ -30,6 +30,12 @@ class TestOfferEvaluator(unittest.TestCase):
             self.assertIn("platform", o)
             self.assertIn("discount_amount", o)
             self.assertGreater(o["discount_amount"], 0.0)
+            if o["final_selling_price"] is not None:
+                self.assertAlmostEqual(
+                    o["pre_offer_price"],
+                    o["final_selling_price"] + o["discount_amount"],
+                    places=2,
+                )
 
     def test_get_active_offers_filtered_by_product(self):
         """Filtering by product_id returns only offers for that product; invalid ID raises ValueError."""
@@ -69,7 +75,8 @@ class TestOfferEvaluator(unittest.TestCase):
         df = analyze_offers()
         self.assertIsInstance(df, pd.DataFrame)
         self.assertGreaterEqual(len(df), 2)
-        self.assertIn("becomes_cheapest_with_offer", df.columns)
+        self.assertIn("is_cheapest_or_tied", df.columns)
+        self.assertIn("offer_enabled_win", df.columns)
         export_path = BASE_DIR / "data" / "processed" / "offer_analysis.csv"
         self.assertTrue(export_path.exists())
 

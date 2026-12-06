@@ -1,5 +1,5 @@
 {
-  "trained_at": "2026-12-02T03:11:26.162178Z",
+  "trained_at": "2026-12-06T02:26:39.182769Z",
   "dataset_rows": 917,
   "train_rows": 595,
   "test_rows": 322,
@@ -32,6 +32,12 @@
     }
   },
   "best_model": "Random Forest",
+  "time_series_cv": {
+    "folds": 4,
+    "cv_mae_mean": 1.6355,
+    "cv_r2_mean": 0.9994
+  },
+  "overall_mean_mape_pct": 3.18,
   "available_periods": [
     7,
     30

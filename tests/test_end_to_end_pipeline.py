@@ -7,7 +7,11 @@ import json
 import unittest
 from pathlib import Path
 
-from data_pipeline.price_prediction_model import SmartCartPricePredictor, MODEL_PATH
+from data_pipeline.price_prediction_model import (
+    SmartCartPricePredictor,
+    MODEL_PATH,
+    EVALUATION_REPORT_CSV,
+)
 from data_pipeline.run_pipeline import run_full_pipeline, INSIGHTS_SUMMARY_JSON
 
 
@@ -34,6 +38,10 @@ class TestEndToEndPipeline(unittest.TestCase):
         self.assertEqual(summary["step_1_data_prep"], "COMPLETED")
         self.assertEqual(summary["step_2_coverage"]["total_records"], 960)
         self.assertEqual(summary["step_5_ml_model"]["dataset_rows"], 917)
+        self.assertIsNotNone(summary["step_5_ml_model"]["overall_mean_mape_pct"])
+        self.assertGreaterEqual(summary["step_5_ml_model"]["time_series_cv"]["folds"], 2)
+        self.assertTrue(summary["dataset_validation_passed"])
+        self.assertTrue(EVALUATION_REPORT_CSV.exists())
         self.assertGreaterEqual(summary["step_7_offers"]["active_offers_analyzed"], 2)
         self.assertEqual(summary["step_8_recommendations"]["products_recommended"], 6)
         self.assertGreaterEqual(summary["step_12_chatbot"]["sample_queries_verified"], 6)

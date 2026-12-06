@@ -128,6 +128,18 @@ class TestSmartBudgetPlanner(unittest.TestCase):
         )
         self.assertGreaterEqual(plan["split_cart_extra_savings"], 0.0)
 
+    def test_category_breakdown_sums_to_total(self):
+        """Verify category breakdown amounts and percentages align with basket total."""
+        plan = self.planner.plan_budget(self.valid_basket, monthly_budget=600.0)
+        self.assertIn("category_breakdown", plan)
+        breakdown = plan["category_breakdown"]
+        self.assertIn("Dairy", breakdown)
+        self.assertIn("Staples", breakdown)
+        cat_sum = sum(v["amount_inr"] for v in breakdown.values())
+        self.assertAlmostEqual(cat_sum, plan["basket_total_cost"], places=2)
+        pct_sum = sum(v["share_pct"] for v in breakdown.values())
+        self.assertAlmostEqual(pct_sum, 100.0, places=1)
+
     def test_functional_helper(self):
         """Verify functional plan_budget helper works."""
         plan = plan_budget(self.valid_basket, monthly_budget=500.0)

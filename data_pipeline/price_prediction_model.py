@@ -32,6 +32,7 @@ from sklearn.compose import ColumnTransformer
 from sklearn.ensemble import RandomForestRegressor
 from sklearn.linear_model import LinearRegression
 from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
+from sklearn.model_selection import TimeSeriesSplit
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder
 from sklearn.tree import DecisionTreeRegressor
@@ -50,6 +51,16 @@ FALLBACK_CLEAN_FILE = PROCESSED_DIR / "historical_prices_clean.csv"
 MODELS_DIR = BASE_DIR / "models"
 MODEL_PATH = MODELS_DIR / "price_prediction_model.pkl"
 METADATA_PATH = MODELS_DIR / "model_metadata.json"
+EVALUATION_REPORT_CSV = PROCESSED_DIR / "ml_model_evaluation_report.csv"
+
+PRODUCT_NAMES_MAP: Dict[int, str] = {
+    1: "Amul Taaza Milk",
+    2: "Aashirvaad Atta",
+    3: "Tata Salt",
+    4: "Tata Tea",
+    5: "Maggi 2-Minute Noodles",
+    6: "Parle-G Biscuits",
+}
 
 # Canonical product package quantities (used when forecasting)
 PRODUCT_QUANTITIES: Dict[int, float] = {
@@ -427,6 +438,75 @@ class SmartCartPricePredictor:
         }
 
 
+def evaluate_per_product_performance(
+    test_df: pd.DataFrame,
+    fitted_pipeline: Pipeline,
+    output_path: Optional[Path] = None,
+) -> pd.DataFrame:
+    """Compute per-product MAE, RMSE, and MAPE% on chronological holdout data."""
+    if test_df.empty:
+        return pd.DataFrame()
+
+    eval_df = test_df.copy()
+    eval_df["predicted_price"] = fitted_pipeline.predict(eval_df[FEATURE_COLS])
+
+    rows: List[Dict[str, Any]] = []
+    for p_id, group in eval_df.groupby("product_id"):
+        pid_int = int(p_id)
+        y_true = group[TARGET_COL].astype(float)
+        y_pred = group["predicted_price"].astype(float)
+        mae = float(mean_absolute_error(y_true, y_pred))
+        rmse = float(np.sqrt(mean_squared_error(y_true, y_pred)))
+        mape = float((np.abs(y_true - y_pred) / y_true.replace(0, np.nan)).mean() * 100)
+
+        rows.append({
+            "product_id": pid_int,
+            "product_name": PRODUCT_NAMES_MAP.get(pid_int, f"Product {pid_int}"),
+            "test_observations": len(group),
+            "mean_actual_price": round(float(y_true.mean()), 2),
+            "mae_inr": round(mae, 4),
+            "rmse_inr": round(rmse, 4),
+            "mape_pct": round(mape, 2),
+        })
+
+    report_df = pd.DataFrame(rows).sort_values("product_id").reset_index(drop=True)
+    save_path = output_path or EVALUATION_REPORT_CSV
+    save_path.parent.mkdir(parents=True, exist_ok=True)
+    report_df.to_csv(save_path, index=False)
+    return report_df
+
+
+def run_time_series_cv(df: pd.DataFrame, model_factory) -> Dict[str, float]:
+    """Run walk-forward TimeSeriesSplit cross-validation without data leakage."""
+    sorted_df = df.sort_values("recorded_at_dt").reset_index(drop=True)
+    if len(sorted_df) < 12:
+        return {"folds": 0, "cv_mae_mean": 0.0, "cv_r2_mean": 0.0}
+
+    n_splits = min(4, max(2, len(sorted_df) // 20))
+    tscv = TimeSeriesSplit(n_splits=n_splits)
+    maes: List[float] = []
+    r2s: List[float] = []
+
+    X = sorted_df[FEATURE_COLS]
+    y = sorted_df[TARGET_COL]
+
+    for train_idx, test_idx in tscv.split(X):
+        pipe = Pipeline([
+            ("preprocessor", build_preprocessor()),
+            ("regressor", model_factory()),
+        ])
+        pipe.fit(X.iloc[train_idx], y.iloc[train_idx])
+        preds = pipe.predict(X.iloc[test_idx])
+        maes.append(float(mean_absolute_error(y.iloc[test_idx], preds)))
+        r2s.append(float(r2_score(y.iloc[test_idx], preds)))
+
+    return {
+        "folds": n_splits,
+        "cv_mae_mean": round(float(np.mean(maes)), 4),
+        "cv_r2_mean": round(float(np.mean(r2s)), 4),
+    }
+
+
 def train_and_save_pipeline(
     dataset_path: Optional[Path] = None,
 ) -> Tuple[SmartCartPricePredictor, Dict[str, Any]]:
@@ -435,23 +515,26 @@ def train_and_save_pipeline(
 
     # 1. Chronological evaluation
     train_df, test_df = split_chronologically(df, test_ratio=0.33)
-    metrics, best_model_name, _ = train_and_compare_models(train_df, test_df)
+    metrics, best_model_name, best_holdout_pipeline = train_and_compare_models(train_df, test_df)
 
-    # 2. Retrain best model architecture on all available observations
+    # Per-product error breakdown (MAE, RMSE, MAPE%) on chronological holdout split
+    per_prod_df = evaluate_per_product_performance(test_df, best_holdout_pipeline)
+
+    # 2. Walk-forward TimeSeriesSplit validation and final fit on full dataset
     X_full = df[FEATURE_COLS]
     y_full = df[TARGET_COL]
 
-    candidate_models = {
-        "Linear Regression": LinearRegression(),
-        "Decision Tree": DecisionTreeRegressor(max_depth=4, random_state=42),
-        "Random Forest": RandomForestRegressor(
-            n_estimators=50, max_depth=4, random_state=42
-        ),
+    model_factories = {
+        "Linear Regression": lambda: LinearRegression(),
+        "Decision Tree": lambda: DecisionTreeRegressor(max_depth=4, random_state=42),
+        "Random Forest": lambda: RandomForestRegressor(n_estimators=50, max_depth=4, random_state=42),
     }
+
+    cv_summary = run_time_series_cv(df, model_factories[best_model_name])
 
     final_pipeline = Pipeline([
         ("preprocessor", build_preprocessor()),
-        ("regressor", candidate_models[best_model_name]),
+        ("regressor", model_factories[best_model_name]()),
     ])
     final_pipeline.fit(X_full, y_full)
 
@@ -464,6 +547,8 @@ def train_and_save_pipeline(
         "target": TARGET_COL,
         "models_evaluated": metrics,
         "best_model": best_model_name,
+        "time_series_cv": cv_summary,
+        "overall_mean_mape_pct": round(float(per_prod_df["mape_pct"].mean()), 2) if not per_prod_df.empty else None,
         "available_periods": list(SmartCartPricePredictor.available_periods),
         "limitations": [
             "Trained on historical demo observations",

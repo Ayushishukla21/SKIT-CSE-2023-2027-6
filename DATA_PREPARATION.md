@@ -362,8 +362,8 @@ This script executes 12 sequential stages:
 ## 22. Offer & Coupon Impact Evaluator (`data_pipeline/offer_evaluator.py`)
 
 ### Purpose
-Evaluates active platform offers (`data/processed/processed_offers.csv`) and cart-level coupon threshold policies (`BLINKIT20`, `ZEPTO25`, `INSTA30`, `FMINUTES15`), computing whether active promotions change the cheapest platform winner.
-- Exports structured offer impacts to `data/processed/offer_analysis.csv`.
+Evaluates active platform offers (`data/processed/processed_offers.csv`) and cart-level coupon threshold policies (`BLINKIT20`, `ZEPTO25`, `INSTA30`, `FMINUTES15`), strictly adhering to `docs/API_CONTRACT.md` Section 2.2 (`price` already reflects the final selling price with offer included; `pre_offer_price = final_selling_price + discount_amount`).
+- Exports structured offer impacts (`is_cheapest_or_tied`, `offer_enabled_win`) to `data/processed/offer_analysis.csv`.
 
 ---
 
@@ -377,7 +377,7 @@ Implements the conversational NLP assistant (`SmartCartChatbot`) assigned under 
 - `PRICE_PREDICTION` — Invokes `SmartCartPricePredictor.predict_with_buying_advice()` for 7/30-day forecasts and `BUY_NOW` vs `WAIT` guidance.
 - `FAKE_DISCOUNT_CHECK` — Audits offered price vs claimed MRP and historical averages.
 - `HEALTHY_BUDGET_ALTERNATIVES` — Suggests `HEALTH_FIRST`, `BUDGET_CONSCIOUS`, or `BALANCED` substitutions.
-- `BUDGET_PLANNING` — Parses natural-language item quantities and budget limits into optimized basket plans with delivery fee evaluation.
+- `BUDGET_PLANNING` — Parses natural-language item quantities and budget limits into optimized basket plans with category spending breakdowns and delivery fee evaluation.
 - `ACTIVE_DEALS_ALERTS` — Surfaces top cross-platform deals, active offers, and monitoring alerts.
 - Exports sample multi-intent QA traces to `data/processed/chatbot_sample_responses.json`.
 
@@ -387,6 +387,9 @@ Implements the conversational NLP assistant (`SmartCartChatbot`) assigned under 
 | **Linear Regression** | 1.7463 | 6.6912 | 2.5867 | 0.9992 |
 | **Decision Tree Regressor** | 1.6459 | 4.9257 | 2.2194 | 0.9994 |
 | **Random Forest Regressor** (Selected Best) | **1.5998** | **4.6425** | **2.1546** | **0.9994** |
+
+- **Walk-Forward Time-Series Cross-Validation (4-Fold `TimeSeriesSplit`):** Mean MAE `1.6355 INR`, Mean R² `0.9994`.
+- **Per-Product Evaluation Report (`data/processed/ml_model_evaluation_report.csv`):** Overall Mean MAPE `3.18%` across all 6 canonical products (`1.06%` on Tata Tea, `1.25%` on Aashirvaad Atta, `1.64%` on Amul Taaza Milk, `2.76%` on Maggi 2-Minute Noodles, `5.65%` on Tata Salt, `6.72%` on Parle-G Biscuits).
 
 
 

@@ -344,6 +344,21 @@ class SmartBudgetPlanner:
                         "potential_savings": switch_savings,
                     })
 
+        # Compute spending breakdown per product category
+        category_totals: Dict[str, float] = {}
+        for item in active_plan["items"]:
+            cat = item.get("category", "Other")
+            amt = float(item.get("total_price") or 0.0)
+            category_totals[cat] = round(category_totals.get(cat, 0.0) + amt, 2)
+
+        category_breakdown: Dict[str, Dict[str, float]] = {
+            cat: {
+                "amount_inr": amt,
+                "share_pct": round((amt / basket_total) * 100, 2) if basket_total > 0 else 0.0,
+            }
+            for cat, amt in category_totals.items()
+        }
+
         return {
             "status": "SUCCESS",
             "monthly_budget": round(monthly_budget, 2),
@@ -362,6 +377,7 @@ class SmartBudgetPlanner:
             "platform_savings_pct": platform_savings_pct,
             "split_cart_optimal_cost": split_total_cost,
             "split_cart_extra_savings": split_savings_vs_single,
+            "category_breakdown": category_breakdown,
             "items_breakdown": active_plan["items"],
             "platform_comparison": {
                 name: {

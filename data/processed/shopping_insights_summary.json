@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-02T03:11:24.182780Z",
+  "generated_at": "2026-12-06T02:26:27.675643Z",
   "owner": "Ayushi Shukla (23ESKCS039)",
   "data_source": "DEMO / HISTORICAL DEMO DATA",
   "step_1_data_prep": "COMPLETED",
@@ -24,7 +24,13 @@
     "best_algorithm": "Random Forest",
     "test_mae": 1.5998,
     "test_rmse": 2.1546,
-    "test_r2": 0.9994
+    "test_r2": 0.9994,
+    "overall_mean_mape_pct": 3.18,
+    "time_series_cv": {
+      "folds": 4,
+      "cv_mae_mean": 1.6355,
+      "cv_r2_mean": 0.9994
+    }
   },
   "step_6_fake_discounts": {
     "total_audited": 23,
@@ -48,5 +54,6 @@
   "step_12_chatbot": {
     "sample_queries_verified": 6
   },
-  "total_pipeline_time_sec": 1.0
+  "dataset_validation_passed": true,
+  "total_pipeline_time_sec": 5.24
 }

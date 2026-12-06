@@ -1,8 +1,8 @@
 # SmartCart AI – Data Directory Structure & Documentation
 
-**Role:** Ayushi (Dataset Engineering, Data Cleaning, Normalization, Product Matching, ML Readiness)  
+**Role:** Ayushi Shukla (`23ESKCS039`) — AI Lead, Data Engineering, ML Prediction, Smart Recommendations, NLP Chatbot & Budget Planning  
 **Project:** SmartCart AI – Intelligent Grocery Price Monitoring and Recommendation Platform  
-**Sprint:** Sprint 3 / October Week 2 Final
+**Status:** Complete Data, ML, Recommendation, Budget Planning, Alert, Fake-Discount, Offer, & NLP Modules
 
 ---
 
@@ -15,15 +15,32 @@ data/
 ├── prices.csv                             # Baseline snapshot prices across platforms
 ├── products.csv                           # Canonical product catalog (6 core grocery items)
 ├── raw/
-│   ├── historical_prices_raw.csv          # Raw historical observations (with simulated real-world noise)
+│   ├── historical_prices_raw.csv          # Raw historical observations (966 rows with dirty test cases)
 │   └── raw_prices.csv                     # Single-batch ingestion sample
 └── processed/
-    ├── historical_prices_clean.csv        # Cleaned, normalized, ML-ready historical price dataset
-    ├── ml_ready_prices.csv                # Feature-engineered dataset with lag prices and changes
+    ├── historical_prices_clean.csv        # Cleaned, normalized historical dataset (960 rows, 40 days)
+    ├── ml_ready_prices.csv                # Backward-looking lag features (prev_price, price_change, calendar)
+    ├── price_prediction_features.csv      # Training features for regression forecasting (917 available rows)
     ├── product_mapping.csv                # Cross-platform raw title to canonical product mapping
-    ├── dataset_coverage_summary.csv       # Audit matrix of observations and coverage status per combination
-    ├── price_analysis_summary.csv         # Summary statistics, price volatility, and cheapest platforms
+    ├── dataset_coverage_summary.csv       # Observation counts and coverage audit across 24 combinations
+    ├── price_analysis_summary.csv         # Per-combination min, max, mean, std, and CV% volatility
+    ├── price_platform_summary.csv         # Aggregated price summary by product and platform
+    ├── cheapest_platform_by_product.csv   # Historical cheapest platform per product
+    ├── price_changes.csv                  # Chronological row-by-row price delta log
+    ├── price_volatility.csv               # Price spread and volatility metrics
+    ├── platform_price_change_summary.csv  # Average price movement by platform
+    ├── product_price_change_summary.csv   # Average/max price movement by product
+    ├── top_price_volatility.csv           # Most volatile product-platform pairs
     ├── historical_rejected_records.csv    # Audit log of rejected/invalid raw records with reasons
+    ├── ml_model_evaluation_report.csv     # Per-product holdout MAE, RMSE, and MAPE% metrics
+    ├── discount_verifications.csv         # Fake discount and deceptive price hike audit log
+    ├── offer_analysis.csv                 # Offer impact analysis per API_CONTRACT.md 2.2 semantics
+    ├── smart_recommendations.csv          # Buy-Now / Buy-As-Needed cross-platform recommendations
+    ├── personalized_alternatives.csv      # Healthy and budget-conscious product substitutes
+    ├── optimized_baskets.csv              # Delivery-fee & threshold-aware household basket scenarios
+    ├── active_alerts.csv                  # Active price-drop, platform-deal, and budget alerts
+    ├── chatbot_sample_responses.json      # Verified multi-intent NLP chatbot sample transcripts
+    ├── shopping_insights_summary.json     # Unified pipeline insights JSON summary
     ├── clean_prices.csv                   # Validated batch price records
     ├── processed_offers.csv               # Preprocessed active offers
     ├── processed_prices.csv               # Preprocessed snapshot prices
@@ -35,80 +52,32 @@ data/
 ## 2. Key Dataset Files
 
 ### `data/processed/historical_prices_clean.csv`
-- **Purpose:** Primary historical price dataset for price trend monitoring, cross-platform price comparison, and ML feature extraction.
-- **Row count:** 960 rows.
-- **Date range:** `2026-09-01T10:00:00Z` to `2026-10-10T10:00:00Z` (40 consecutive days).
-- **Products:** 6 canonical grocery items.
-- **Platforms:** 4 quick-commerce platforms (Blinkit, Zepto, Instamart, Flipkart Minutes).
-- **Format:** UTF-8 CSV, strict ISO 8601 UTC timestamps, sorted hierarchically by `(product_id, platform_id, recorded_at)`.
-- **Unavailable Rule:** Unavailable products (`available = false`) strictly have blank/NaN prices (never ₹0).
+- **Purpose:** Primary historical price dataset for price trend monitoring, cross-platform comparison, and ML feature extraction (DEMO / HISTORICAL DEMO DATA).
+- **Row count:** 960 rows across 40 consecutive days (`2026-09-01T10:00:00Z` to `2026-10-10T10:00:00Z`).
+- **Products:** 6 canonical grocery items across 4 platforms (Blinkit, Zepto, Instamart, Flipkart Minutes).
+- **Format:** UTF-8 CSV, strict ISO 8601 UTC timestamps, sorted by `(product_id, platform_id, recorded_at)`.
+- **Unavailable Rule:** Unavailable products (`available = False`) strictly have blank/NaN prices (never `0`).
+
+### `data/processed/ml_ready_prices.csv` & `price_prediction_features.csv`
+- **Purpose:** Leak-free historical time-series feature tables (`prev_price`, `prev_recorded_at`, `price_change`, `price_change_pct`, rolling 3-day stats, calendar features, and `target_price`).
+- **Data Leakage Guarantee:** Strictly backward-looking within `(product_id, platform_id)` groups; no future data leakage.
 
 ---
 
-### `data/processed/ml_ready_prices.csv`
-- **Purpose:** ML-ready dataset enriched with backward-looking time-series features.
-- **Row count:** 960 rows (20 columns).
-- **Key Features:**
-  - `prev_price`: Immediately preceding valid observed price within the same `(product_id, platform_id)` series.
-  - `prev_recorded_at`: Timestamp of the preceding observation.
-  - `price_change`: Absolute change in price (`price - prev_price`).
-  - `price_change_pct`: Percentage change in price (`(price - prev_price) / prev_price * 100`).
-  - `day_of_week`: Integer representing day of week (0 = Monday, 6 = Sunday).
-  - `month`: Integer calendar month (1 to 12).
-- **Data Leakage Guarantee:** Strictly historical, zero lookahead bias, first row of each combination starts with `NaN` previous prices.
+## 3. How to Run the Pipeline & Tests
 
----
-
-### `data/processed/dataset_coverage_summary.csv`
-- **Purpose:** Audit matrix verifying observation counts, availability rate, and temporal continuity across all 24 `(product_id, platform_id)` combinations.
-- **Summary:** 23 combinations have complete 100% or >95% coverage; 1 combination (Tata Tea on Flipkart Minutes) is properly flagged as `INSUFFICIENT_OBSERVATIONS (100% Unavailable)`.
-
----
-
-### `data/processed/price_analysis_summary.csv`
-- **Purpose:** Statistical breakdown per combination including `min_price`, `max_price`, `mean_price`, `price_volatility_std`, `volatility_cv_pct`, and `cheapest_platform_for_product`.
-
----
-
-### `data/processed/product_mapping.csv`
-- **Purpose:** Cross-platform matching lookup table. Maps raw product title variants observed on Blinkit, Zepto, Instamart, and Flipkart Minutes (e.g. `"Amul Taaza Milk - 1 Litre"`) to canonical products.
-
----
-
-### `data/raw/historical_prices_raw.csv`
-- **Purpose:** Represents incoming uncleaned ingestion records with simulated real-world platform variations (casing inconsistencies, raw titles, currency symbols, and deliberate dirty test cases).
-
----
-
-## 3. How to Run Data Engineering Pipelines
-
-### 1. Regenerate Historical Dataset & Canonical Mapping
+### Execute All 12 End-to-End Pipeline Stages
 ```bash
-python data_pipeline/prepare_historical_data.py
+python data_pipeline/run_pipeline.py
 ```
 
-### 2. Run Dataset Coverage Audit
+### Validate Datasets & Check ML Readiness
 ```bash
-python data_pipeline/coverage_audit.py
+python validate_dataset.py
+python data_pipeline/check_ml_readiness.py
 ```
 
-### 3. Generate ML Features (`ml_ready_prices.csv`)
-```bash
-python data_pipeline/feature_engineering.py
-```
-
-### 4. Run Price & Volatility Analysis
-```bash
-python data_pipeline/price_analysis.py
-```
-
-### 5. Validate Datasets
-```bash
-python validate_dataset.py data/processed/historical_prices_clean.csv
-python validate_dataset.py data/processed/ml_ready_prices.csv
-```
-
-### 6. Run Complete Test Suite
+### Run Automated Test Suite
 ```bash
 pytest tests/ -v
 ```

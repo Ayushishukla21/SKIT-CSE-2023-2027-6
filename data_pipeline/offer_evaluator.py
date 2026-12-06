@@ -2,11 +2,12 @@
 
 Role: Ayushi Shukla (23ESKCS039) - AI Lead, ML Prediction, Smart Recommendations & Budget Planning
 SRS Stage 4 (Decision Engine) & Chapter 2.1 (Objectives 1 & 4)
+Contract Alignment: docs/API_CONTRACT.md Section 2.2 (price is already final selling price, offer included).
 
 Capabilities:
 1. Read active platform offers from data/processed/processed_offers.csv.
-2. Compare listed prices against offer-adjusted effective prices and identify coupon eligibility.
-3. Determine whether active platform discounts shift the cheapest platform ranking.
+2. Reconstruct pre-offer price (final_selling_price + discount_amount) without double-discounting.
+3. Determine whether active platform discounts make the platform cheapest or tied for cheapest.
 4. Evaluate platform-level cart coupon rules (e.g., threshold flat discounts).
 5. Export offer analytics to data/processed/offer_analysis.csv.
 """
@@ -81,7 +82,7 @@ class OfferEvaluator:
             self.prices_df = pd.DataFrame()
 
     def get_active_offers(self, product_id: Optional[int] = None) -> List[Dict[str, Any]]:
-        """Return active offers, optionally filtered by product_id."""
+        """Return active offers with contract-compliant pricing semantics."""
         if self.offers_df.empty:
             return []
 
@@ -100,18 +101,23 @@ class OfferEvaluator:
             plat_id = int(row["platform_id"])
             disc_amt = float(row["discount_amount"]) if pd.notna(row.get("discount_amount")) else 0.0
 
-            # Lookup base listed price if available
-            listed_price = None
+            # Per API_CONTRACT.md 2.2: prices.csv `price` is ALREADY the final selling price (offer included)
+            final_selling_price = None
             if not self.prices_df.empty:
                 match = self.prices_df[
                     (self.prices_df["product_id"] == p_id)
                     & (self.prices_df["platform_id"] == plat_id)
                 ]
                 if not match.empty and pd.notna(match.iloc[0].get("price")):
-                    listed_price = round(float(match.iloc[0]["price"]), 2)
+                    final_selling_price = round(float(match.iloc[0]["price"]), 2)
 
-            effective_after_offer = (
-                round(max(1.0, listed_price - disc_amt), 2) if listed_price is not None else None
+            pre_offer_price = (
+                round(final_selling_price + disc_amt, 2) if final_selling_price is not None else None
+            )
+            offer_pct = (
+                round((disc_amt / pre_offer_price) * 100, 2)
+                if pre_offer_price and pre_offer_price > 0
+                else 0.0
             )
 
             results.append({
@@ -122,8 +128,9 @@ class OfferEvaluator:
                 "platform": PLATFORM_NAMES.get(plat_id, f"Platform {plat_id}"),
                 "title": str(row.get("title", "")),
                 "discount_amount": round(disc_amt, 2),
-                "listed_price": listed_price,
-                "post_offer_price": effective_after_offer,
+                "final_selling_price": final_selling_price,
+                "pre_offer_price": pre_offer_price,
+                "offer_savings_pct": offer_pct,
             })
 
         return results
@@ -179,11 +186,19 @@ class OfferEvaluator:
                         competitor_prices.append(float(pr["price"]))
 
             best_competitor = round(min(competitor_prices), 2) if competitor_prices else None
-            post_offer = item["post_offer_price"]
-            makes_platform_cheapest = (
-                post_offer is not None
+            final_price = item["final_selling_price"]
+            pre_offer = item["pre_offer_price"]
+
+            is_cheapest_or_tied = (
+                final_price is not None
                 and best_competitor is not None
-                and post_offer <= best_competitor
+                and final_price <= best_competitor
+            )
+            offer_enabled_win = bool(
+                is_cheapest_or_tied
+                and pre_offer is not None
+                and best_competitor is not None
+                and pre_offer > best_competitor
             )
 
             rows.append({
@@ -193,10 +208,12 @@ class OfferEvaluator:
                 "platform": item["platform"],
                 "offer_title": item["title"],
                 "discount_amount_inr": item["discount_amount"],
-                "listed_price_inr": item["listed_price"],
-                "post_offer_price_inr": post_offer,
+                "pre_offer_price_inr": pre_offer,
+                "final_selling_price_inr": final_price,
+                "offer_savings_pct": item["offer_savings_pct"],
                 "best_competitor_price_inr": best_competitor,
-                "becomes_cheapest_with_offer": makes_platform_cheapest,
+                "is_cheapest_or_tied": is_cheapest_or_tied,
+                "offer_enabled_win": offer_enabled_win,
             })
 
         df = pd.DataFrame(rows)
