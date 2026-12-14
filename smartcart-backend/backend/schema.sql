@@ -40,6 +40,7 @@ CREATE TABLE IF NOT EXISTS prices (
     currency    VARCHAR(10) NOT NULL DEFAULT 'INR',
     available   BOOLEAN NOT NULL DEFAULT TRUE,
     updated_at  DATETIME NOT NULL,
+    source      VARCHAR(20) NOT NULL DEFAULT 'demo',  -- demo | manual | authorized
     CONSTRAINT fk_prices_product
         FOREIGN KEY (product_id) REFERENCES products (id) ON DELETE CASCADE,
     CONSTRAINT fk_prices_platform
@@ -58,6 +59,7 @@ CREATE TABLE IF NOT EXISTS price_history (
     currency    VARCHAR(10) NOT NULL DEFAULT 'INR',
     available   BOOLEAN NOT NULL,
     recorded_at DATETIME NOT NULL,      -- observation time (UTC)
+    source      VARCHAR(20) NOT NULL DEFAULT 'demo',
     CONSTRAINT fk_history_product
         FOREIGN KEY (product_id) REFERENCES products (id) ON DELETE CASCADE,
     CONSTRAINT fk_history_platform

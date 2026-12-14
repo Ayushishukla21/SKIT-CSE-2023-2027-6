@@ -132,7 +132,7 @@ backend/
 Implemented: the 5 contract endpoints, standard error envelope, JSON
 404/405 handlers, CORS, comparison sorting/summary rules, contract tests.
 
-Not implemented (future milestones, by design): ML prediction,
+Not implemented (future milestones, by design): a trained ML prediction model (the endpoint and service interface exist; see below),
 recommendations, budget planner, chatbot, notifications, Azure deployment,
 payments, advanced scraping.
 
@@ -158,3 +158,14 @@ No existing endpoint or table changed; `price_history` is append-only and unique
 Demo: `python update_prices.py --demo` (uses a temporary product; shows insert, idempotent repeat,
 stale rejection, price change, unavailable, validation error, then the history).
 Tests: `tests/test_history.py` needs MySQL (it creates/removes its own product 9001).
+
+### Price prediction (interface only - no model yet)
+
+`GET /api/products/<id>/prediction?platform_id=1-4[&days=n]` validates input, checks the product exists,
+and returns `404 PREDICTION_UNAVAILABLE` because **no trained model is integrated**. No prices are invented.
+`platform_id` is required; `days` is 1-365. Full behaviour: `docs/API_CONTRACT.md` section 3.6.
+
+To integrate Ayushi's model without touching the route: implement `available_periods` and
+`predict(product_id, platform_id, history, days)` as described at the top of
+`app/services/prediction_service.py`, then call `prediction_service.set_model(model)` once at startup.
+Tests: `tests/test_prediction.py` (the mocked tests need no MySQL).

@@ -20,11 +20,15 @@ Rules:
     observed_at on unchanged data only refreshes prices.updated_at
     (the price was re-confirmed then); an older observed_at is ignored as stale.
   * prices.updated_at is the observation time, never the time of a no-op call.
+  * source: "demo" (default), "manual" (a person read it in the platform's app)
+    or "authorized" (a feed you have permission to use). There is no scraper.
+    Non-demo records need observed_at, name, brand, quantity and unit, which
+    must match the catalogue product. Demo data never overwrites non-demo data.
 """
 
 import math
 import re
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
 
 from mysql.connector import Error as MySQLError
@@ -42,6 +46,17 @@ from app.utils.errors import (
 
 SUPPORTED_CURRENCY = "INR"
 MAX_PRICE = Decimal("99999999.99")  # DECIMAL(10,2)
+SOURCES = ("demo", "manual", "authorized")
+MAX_CLOCK_SKEW = timedelta(minutes=5)
+
+_UNITS = {
+    "g": ("g", 1), "gm": ("g", 1), "gram": ("g", 1), "grams": ("g", 1),
+    "kg": ("g", 1000), "ml": ("ml", 1), "l": ("ml", 1000), "ltr": ("ml", 1000),
+    "litre": ("ml", 1000), "liter": ("ml", 1000),
+}
+# Words a listing title may add without changing which product it is. Anything
+# else ("gold", "lite", "combo") is treated as a different variant.
+_FILLER = {"pack", "packet", "pouch", "toned", "of"} | set(_UNITS)
 
 STATUS_INSERTED = "inserted"
 STATUS_UPDATED = "updated"
@@ -149,6 +164,39 @@ def normalize_observed_at(value, now=None):
     return dt.replace(tzinfo=None, microsecond=0)
 
 
+def base_quantity(quantity, unit):
+    """(1, "L") -> ("ml", 1000); None if it cannot be understood."""
+    known = _UNITS.get(str(unit or "").strip().lower())
+    try:
+        amount = Decimal(str(quantity).strip())
+    except InvalidOperation:
+        return None
+    if known is None or not amount.is_finite() or amount <= 0:
+        return None
+    return known[0], amount * known[1]
+
+
+def _words(text):
+    return re.findall(r"[a-z]+|\d+(?:\.\d+)?", str(text or "").lower())
+
+
+def listing_matches(product, listing):
+    """True only if a platform listing is the same brand, variant and pack size."""
+    size = base_quantity(listing.get("quantity"), listing.get("unit"))
+    if size is None or size != base_quantity(product["quantity"], product["unit"]):
+        return False
+    if _words(listing.get("brand")) != _words(product["brand"]):
+        return False
+    title = str(listing.get("name") or "").lower()
+    # Remove the stated pack size once; any number left over means a multipack/variant.
+    for number, unit in re.findall(r"(\d+(?:\.\d+)?)\s*([a-z]+)\b", title):
+        if base_quantity(number, unit) == size:
+            title = re.sub(rf"{re.escape(number)}\s*{unit}\b", " ", title, count=1)
+            break
+    wanted, found = set(_words(product["name"])), set(_words(title))
+    return wanted <= found and not (found - wanted - _FILLER)
+
+
 def validate_record(record, now=None):
     """Validates + normalises one incoming record (no DB access)."""
     if not isinstance(record, dict):
@@ -158,7 +206,19 @@ def validate_record(record, now=None):
     platform_id = normalize_platform_id(record.get("platform_id"))
     available = normalize_available(record.get("available"))
     currency = normalize_currency(record.get("currency"))
+    source = str(record.get("source") or "demo").strip().lower()
+    if source not in SOURCES:
+        raise invalid_parameter("source must be demo, manual or authorized")
+    listing = None
+    if source != "demo":
+        listing = {k: record.get(k) for k in ("name", "brand", "quantity", "unit")}
+        if not record.get("observed_at") or not all(listing.values()):
+            raise invalid_parameter(
+                "Non-demo records need observed_at, name, brand, quantity and unit"
+            )
     observed_at = normalize_observed_at(record.get("observed_at"), now)
+    if observed_at > normalize_observed_at(now) + MAX_CLOCK_SKEW:
+        raise invalid_parameter("observed_at cannot be in the future")
 
     if available:
         price = normalize_price(record.get("price"))
@@ -172,6 +232,8 @@ def validate_record(record, now=None):
         "currency": currency,
         "available": available,
         "observed_at": observed_at,
+        "source": source,
+        "listing": listing,
     }
 
 
@@ -183,18 +245,30 @@ def _same_price(a, b):
     return Decimal(str(a)).quantize(Decimal("0.01")) == Decimal(str(b)).quantize(Decimal("0.01"))
 
 
+def _log_history(cursor, rec, price, currency, available, recorded_at, source):
+    cursor.execute(
+        "INSERT INTO price_history (product_id, platform_id, price, currency, available, recorded_at, source) "
+        "VALUES (%s, %s, %s, %s, %s, %s, %s)",
+        (rec["product_id"], rec["platform_id"], price, currency, available, recorded_at, source),
+    )
+
+
 def _apply(conn, rec):
     cursor = conn.cursor(dictionary=True)
     try:
-        cursor.execute("SELECT id FROM products WHERE id = %s", (rec["product_id"],))
-        if cursor.fetchone() is None:
+        columns = "id, name, brand, quantity, unit" if rec["listing"] else "id"
+        cursor.execute(f"SELECT {columns} FROM products WHERE id = %s", (rec["product_id"],))
+        product = cursor.fetchone()
+        if product is None:
             raise product_not_found()
+        if rec["listing"] and not listing_matches(product, rec["listing"]):
+            raise invalid_parameter("Listing brand, variant or pack size does not match this product")
         cursor.execute("SELECT id FROM platforms WHERE id = %s", (rec["platform_id"],))
         if cursor.fetchone() is None:
             raise invalid_platform_id()
 
         cursor.execute(
-            "SELECT price, currency, available, updated_at FROM prices "
+            "SELECT price, currency, available, updated_at, source FROM prices "
             "WHERE product_id = %s AND platform_id = %s FOR UPDATE",
             (rec["product_id"], rec["platform_id"]),
         )
@@ -202,22 +276,26 @@ def _apply(conn, rec):
 
         if current is None:
             cursor.execute(
-                "INSERT INTO prices (product_id, platform_id, price, currency, available, updated_at) "
-                "VALUES (%s, %s, %s, %s, %s, %s)",
+                "INSERT INTO prices (product_id, platform_id, price, currency, available, updated_at, source) "
+                "VALUES (%s, %s, %s, %s, %s, %s, %s)",
                 (rec["product_id"], rec["platform_id"], rec["price"], rec["currency"],
-                 rec["available"], rec["observed_at"]),
+                 rec["available"], rec["observed_at"], rec["source"]),
             )
-            status, log_history = STATUS_INSERTED, True
+            status = STATUS_INSERTED
         else:
             stored_at = current["updated_at"]
             if isinstance(stored_at, str):
                 stored_at = datetime.fromisoformat(stored_at)
-            if stored_at is not None and rec["observed_at"] < stored_at:
+            real_over_demo = current["source"] == "demo" and rec["source"] != "demo"
+            if rec["source"] == "demo" and current["source"] != "demo":
+                return STATUS_STALE
+            if stored_at is not None and rec["observed_at"] < stored_at and not real_over_demo:
                 return STATUS_STALE
             unchanged = (
                 _same_price(current["price"], rec["price"])
                 and bool(current["available"]) == rec["available"]
                 and current["currency"] == rec["currency"]
+                and current["source"] == rec["source"]
             )
             if unchanged:
                 if stored_at is not None and rec["observed_at"] == stored_at:
@@ -227,21 +305,26 @@ def _apply(conn, rec):
                     (rec["observed_at"], rec["product_id"], rec["platform_id"]),
                 )
                 return STATUS_UNCHANGED
+            if stored_at == rec["observed_at"] and not real_over_demo:
+                raise invalid_parameter("A different observation already exists at this observed_at")
+            # Preserve the price being replaced if it was never logged (e.g. seeded rows).
             cursor.execute(
-                "UPDATE prices SET price = %s, currency = %s, available = %s, updated_at = %s "
+                "SELECT id FROM price_history WHERE product_id = %s AND platform_id = %s LIMIT 1",
+                (rec["product_id"], rec["platform_id"]),
+            )
+            if cursor.fetchone() is None and stored_at is not None and stored_at != rec["observed_at"]:
+                _log_history(cursor, rec, current["price"], current["currency"],
+                             current["available"], stored_at, current["source"])
+            cursor.execute(
+                "UPDATE prices SET price = %s, currency = %s, available = %s, updated_at = %s, source = %s "
                 "WHERE product_id = %s AND platform_id = %s",
-                (rec["price"], rec["currency"], rec["available"], rec["observed_at"],
+                (rec["price"], rec["currency"], rec["available"], rec["observed_at"], rec["source"],
                  rec["product_id"], rec["platform_id"]),
             )
-            status, log_history = STATUS_UPDATED, True
+            status = STATUS_UPDATED
 
-        if log_history:
-            cursor.execute(
-                "INSERT INTO price_history (product_id, platform_id, price, currency, available, recorded_at) "
-                "VALUES (%s, %s, %s, %s, %s, %s)",
-                (rec["product_id"], rec["platform_id"], rec["price"], rec["currency"],
-                 rec["available"], rec["observed_at"]),
-            )
+        _log_history(cursor, rec, rec["price"], rec["currency"], rec["available"],
+                     rec["observed_at"], rec["source"])
         return status
     finally:
         cursor.close()

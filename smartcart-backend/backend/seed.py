@@ -70,6 +70,14 @@ def seed_products(cursor):
     print(f"Seeded {len(rows)} products")
 
 
+def migrate(cursor):
+    """Adds columns introduced after a database was first created (safe to re-run)."""
+    for table in ("prices", "price_history"):
+        cursor.execute(f"SHOW COLUMNS FROM {table} LIKE 'source'")
+        if not cursor.fetchall():
+            cursor.execute(f"ALTER TABLE {table} ADD COLUMN source VARCHAR(20) NOT NULL DEFAULT 'demo'")
+
+
 def seed_prices(cursor):
     rows = _read_csv("prices.csv")
     for row in rows:
@@ -78,10 +86,10 @@ def seed_prices(cursor):
             INSERT INTO prices (product_id, platform_id, price, currency, available, updated_at)
             VALUES (%s, %s, %s, %s, %s, %s)
             ON DUPLICATE KEY UPDATE
-                price = VALUES(price),
-                currency = VALUES(currency),
-                available = VALUES(available),
-                updated_at = VALUES(updated_at)
+                price = IF(source = 'demo', VALUES(price), price),
+                currency = IF(source = 'demo', VALUES(currency), currency),
+                available = IF(source = 'demo', VALUES(available), available),
+                updated_at = IF(source = 'demo', VALUES(updated_at), updated_at)
             """,
             (
                 int(row["product_id"]),
@@ -127,6 +135,7 @@ def main():
     conn = get_connection()
     try:
         cursor = conn.cursor()
+        migrate(cursor)
         seed_products(cursor)
         seed_prices(cursor)
         seed_offers(cursor)

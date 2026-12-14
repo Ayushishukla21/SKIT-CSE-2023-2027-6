@@ -18,6 +18,8 @@ from flask import Blueprint, jsonify, request
 
 from app.services import comparison_service, history_service, prediction_service, product_service, search_service
 from app.utils.validators import (
+    validate_basket,
+    validate_min_percent,
     validate_optional_days,
     validate_optional_platform_id,
     validate_pagination,
@@ -73,3 +75,23 @@ def product_prediction(raw_id):
         product_id, platform_id, validate_optional_days(request.args.get("days"))
     )
     return jsonify(result), 200
+
+
+@products_bp.route("/products/<raw_id>/recommendations", methods=["GET"])
+def product_recommendations(raw_id):
+    product_id = validate_product_id(raw_id)
+    return jsonify(comparison_service.get_recommendations(product_id)), 200
+
+
+@products_bp.route("/basket", methods=["GET"])
+def basket():
+    items, budget = validate_basket(request.args.get("items"), request.args.get("budget"))
+    return jsonify(comparison_service.get_basket(items, budget)), 200
+
+
+@products_bp.route("/alerts/price-drops", methods=["GET"])
+def price_drops():
+    raw_id = request.args.get("product_id")
+    product_id = validate_product_id(raw_id) if raw_id else None
+    min_percent = validate_min_percent(request.args.get("min_percent"))
+    return jsonify(history_service.get_price_drops(min_percent, product_id)), 200

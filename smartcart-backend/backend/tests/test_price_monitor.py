@@ -17,17 +17,17 @@ from app.utils.errors import ApiError
 
 SCHEMA = """
 CREATE TABLE platforms (id INTEGER PRIMARY KEY, name TEXT);
-CREATE TABLE products (id INTEGER PRIMARY KEY, name TEXT);
+CREATE TABLE products (id INTEGER PRIMARY KEY, name TEXT, brand TEXT, quantity TEXT, unit TEXT);
 CREATE TABLE prices (
     id INTEGER PRIMARY KEY AUTOINCREMENT, product_id INT, platform_id INT,
-    price TEXT NULL, currency TEXT, available INT, updated_at TEXT,
+    price TEXT NULL, currency TEXT, available INT, updated_at TEXT, source TEXT DEFAULT 'demo',
     UNIQUE (product_id, platform_id));
 CREATE TABLE price_history (
     id INTEGER PRIMARY KEY AUTOINCREMENT, product_id INT, platform_id INT,
-    price TEXT NULL, currency TEXT, available INT, recorded_at TEXT,
+    price TEXT NULL, currency TEXT, available INT, recorded_at TEXT, source TEXT DEFAULT 'demo',
     UNIQUE (product_id, platform_id, recorded_at));
 INSERT INTO platforms VALUES (1,'Blinkit'),(2,'Zepto'),(3,'Instamart'),(4,'Flipkart Minutes');
-INSERT INTO products VALUES (1,'Amul Taaza Milk'),(2,'Aashirvaad Atta');
+INSERT INTO products VALUES (1,'Amul Taaza Milk','Amul','1','L'),(2,'Aashirvaad Atta','Aashirvaad','5','kg');
 """
 
 
@@ -279,3 +279,41 @@ def test_batch_aborts_on_database_error(db):
     with pytest.raises(ApiError) as exc:
         svc.update_prices([rec()], broken)
     assert exc.value.code == "DATABASE_ERROR"
+
+
+LISTING = {"source": "manual", "name": "Amul Taaza Toned Milk 1 L", "brand": "Amul",
+           "quantity": 1000, "unit": "ml", "product_id": 1, "platform_id": 2}
+
+
+@pytest.mark.parametrize("change", [
+    {"quantity": 500}, {"brand": "Mother Dairy"}, {"name": "Amul Gold Milk 1 L"},
+    {"name": "Amul Taaza Milk 1 L Pack of 2"}, {"name": "Amul Taaza Milk 2 x 1 L"},
+])
+def test_mismatched_listing_rejected(db, change):
+    record = {**LISTING, "price": 60, "observed_at": "2026-10-01T10:00:00Z", **change}
+    with pytest.raises(ApiError):
+        svc.update_price(record, factory(db))
+
+
+def test_demo_never_overwrites_real_and_conflicting_time_rejected(db):
+    real = {**LISTING, "price": 60, "observed_at": "2026-10-01T10:00:00Z"}
+    assert svc.update_price(real, factory(db))["status"] == "inserted"
+    demo = {"product_id": 1, "platform_id": 2, "price": 10, "observed_at": "2026-10-02T10:00:00Z"}
+    assert svc.update_price(demo, factory(db))["status"] == "stale"
+    with pytest.raises(ApiError) as err:
+        svc.update_price({**real, "price": 61}, factory(db))
+    assert err.value.code == "INVALID_PARAMETER"
+
+
+def test_replaced_unlogged_price_is_kept_in_history(db):
+    db.execute("INSERT INTO prices (product_id, platform_id, price, currency, available, updated_at) "
+               "VALUES (1,2,'65','INR',1,'2026-09-01 10:00:00')")
+    svc.update_price({"product_id": 1, "platform_id": 2, "price": 60,
+                      "observed_at": "2026-10-01T10:00:00Z"}, factory(db))
+    assert db.execute("SELECT COUNT(*) FROM price_history").fetchone()[0] == 2
+
+
+def test_future_observation_rejected():
+    with pytest.raises(ApiError):
+        svc.validate_record({"product_id": 1, "platform_id": 1, "price": 5,
+                             "observed_at": "2099-01-01T00:00:00Z"})

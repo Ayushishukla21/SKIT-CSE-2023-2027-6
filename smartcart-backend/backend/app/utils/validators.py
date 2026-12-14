@@ -114,3 +114,35 @@ def validate_optional_days(raw):
             f"days must be an integer between 1 and {MAX_PREDICTION_DAYS}"
         )
     return value
+
+
+def validate_basket(items_raw, budget_raw):
+    """items="1:2,3" (product_id[:count], count 1-99, max 30 products)."""
+    items = {}
+    for part in (items_raw or "").split(","):
+        pid, sep, count = part.strip().partition(":")
+        count = count if sep else "1"
+        if not (count.isascii() and count.isdigit() and 1 <= int(count) <= 99):
+            raise invalid_parameter("items must look like 1:2,3:1 (count 1 to 99)")
+        pid = validate_product_id(pid)
+        items[pid] = items.get(pid, 0) + int(count)
+    if len(items) > 30:
+        raise invalid_parameter("A basket can hold at most 30 products")
+    budget = None
+    if budget_raw not in (None, ""):
+        budget = _positive_number(budget_raw, "budget")
+    return items, budget
+
+
+def validate_min_percent(raw):
+    return 5.0 if raw in (None, "") else _positive_number(raw, "min_percent")
+
+
+def _positive_number(raw, name):
+    try:
+        value = float(raw)
+    except ValueError:
+        value = 0
+    if not 0 < value < 1e9:  # also rejects nan / inf
+        raise invalid_parameter(f"{name} must be a positive number")
+    return value
