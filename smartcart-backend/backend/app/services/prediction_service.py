@@ -1,6 +1,10 @@
 """
 GET /api/products/<id>/prediction[?platform_id=1-4&days=<n>]
 
+models/price_prediction_model.pkl is deliberately NOT registered: it was
+trained on simulated data, and its target_price equals the same row's price,
+so its reported accuracy does not measure forecasting.
+
 No trained model is integrated yet, so by default this endpoint validates its
 input, confirms the product exists, and answers 404 PREDICTION_UNAVAILABLE.
 It never invents prices.
@@ -122,6 +126,7 @@ def get_prediction(product_id, platform_id=None, days=None):
         {"recorded_at": o["recorded_at"], "price": o["price"]}
         for o in observations
         if o["available"] and o["price"] is not None
+        and o.get("source") == observations[-1].get("source")  # never mix demo and real
     ]
     if len(priced) < MIN_HISTORY_POINTS:
         raise prediction_unavailable(
