@@ -1,27 +1,51 @@
-import { useEffect, useState, useCallback, useMemo, useRef } from 'react'
+import { useEffect, useMemo, useRef, useState, useCallback } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import SearchBar from '../components/SearchBar'
 import ProductGrid from '../components/ProductGrid'
+import ProductFilters from '../components/ProductFilters'
 import LoadingSpinner from '../components/LoadingSpinner'
 import ErrorMessage from '../components/ErrorMessage'
 import EmptyState from '../components/EmptyState'
 import { getProducts, searchProducts } from '../services/api'
+import { useComparisons } from '../hooks/useComparisons'
+import { summarizeComparison, sortRows, SORTS } from '../utils/comparison'
+import { platformById } from '../utils/platforms'
+import { pluralize } from '../utils/format'
 
+/**
+ * Search + filter + sort. Filters live in the URL (?q=&category=&platform=&sort=) so links from the
+ * dashboard work and the browser Back button restores the view. Prices come from /compare per product
+ * (cached), so changing filters or sort never refetches.
+ */
 function ComparePage() {
+  const [params, setParams] = useSearchParams()
+  const query = params.get('q') || ''
+  const category = params.get('category') || ''
+  const platformId = params.get('platform') || ''
+  const sort = SORTS[params.get('sort')] ? params.get('sort') : 'name'
+
   const [products, setProducts] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
-  const [isSearching, setIsSearching] = useState(false)
-  const [activeQuery, setActiveQuery] = useState('')
-  const [category, setCategory] = useState('')
   const requestId = useRef(0) // ignore stale responses when requests overlap
 
-  const loadProducts = useCallback(async () => {
+  const setParam = useCallback(
+    (key, value) =>
+      setParams((prev) => {
+        const next = new URLSearchParams(prev)
+        if (value) next.set(key, value)
+        else next.delete(key)
+        return next
+      }),
+    [setParams]
+  )
+
+  const load = useCallback(async () => {
     const id = ++requestId.current
     setLoading(true)
     setError(null)
-    setCategory('')
     try {
-      const data = await getProducts({ page: 1, per_page: 50 })
+      const data = query ? await searchProducts(query, 50) : await getProducts({ page: 1, per_page: 50 })
       if (id !== requestId.current) return
       setProducts(Array.isArray(data.products) ? data.products : [])
     } catch (err) {
@@ -30,40 +54,42 @@ function ComparePage() {
     } finally {
       if (id === requestId.current) setLoading(false)
     }
-  }, [])
+  }, [query])
 
   useEffect(() => {
-    loadProducts()
-  }, [loadProducts])
+    load()
+  }, [load])
 
-  const handleSearch = async (query) => {
-    setIsSearching(true)
-    setActiveQuery(query)
-    const id = ++requestId.current
-    setLoading(true)
-    setError(null)
-    setCategory('')
-    try {
-      const data = await searchProducts(query, 50)
-      if (id !== requestId.current) return
-      setProducts(Array.isArray(data.products) ? data.products : [])
-    } catch (err) {
-      if (id !== requestId.current) return
-      setError(err)
-    } finally {
-      if (id === requestId.current) setLoading(false)
-    }
-  }
-
-  // Category chips come from the categories actually present in the response.
   const categories = useMemo(() => [...new Set(products.map((p) => p.category).filter(Boolean))].sort(), [products])
-  const visible = category ? products.filter((p) => p.category === category) : products
+  const inCategory = useMemo(() => (category ? products.filter((p) => p.category === category) : products), [products, category])
 
-  const handleClearSearch = () => {
-    setIsSearching(false)
-    setActiveQuery('')
-    loadProducts()
-  }
+  const ids = useMemo(() => inCategory.map((p) => p.id), [inCategory])
+  const comparisons = useComparisons(ids)
+
+  const rows = useMemo(
+    () =>
+      inCategory.map((product) => {
+        const data = comparisons.byId[product.id]
+        const failed = comparisons.errors[product.id]
+        const pricing = data
+          ? summarizeComparison(data, platformId)
+          : { loading: !failed && comparisons.loading, error: Boolean(failed), price: null }
+        return { product, pricing }
+      }),
+    [inCategory, comparisons.byId, comparisons.errors, comparisons.loading, platformId]
+  )
+
+  // Platform filter: keep products that actually have a price on that platform (once known).
+  const filtered = useMemo(
+    () => (platformId ? rows.filter((r) => r.pricing.loading || r.pricing.error || r.pricing.price != null) : rows),
+    [rows, platformId]
+  )
+  const sorted = useMemo(() => sortRows(filtered, sort), [filtered, sort])
+  const pricingById = useMemo(() => Object.fromEntries(sorted.map((r) => [r.product.id, r.pricing])), [sorted])
+  const visible = sorted.map((r) => r.product)
+
+  const platformName = platformId ? (platformById(platformId) || {}).name : ''
+  const hasFilters = Boolean(category || platformId)
 
   return (
     <div>
@@ -74,27 +100,24 @@ function ComparePage() {
         </div>
       </section>
 
-      <SearchBar onSearch={handleSearch} onClear={handleClearSearch} isSearching={isSearching} query={activeQuery} />
+      <SearchBar
+        key={query}
+        onSearch={(q) => setParam('q', q)}
+        onClear={() => setParam('q', '')}
+        isSearching={Boolean(query)}
+        query={query}
+      />
 
       <section className="container py-5">
-        {loading && <LoadingSpinner label={isSearching ? 'Searching...' : 'Loading products...'} />}
+        {loading && <LoadingSpinner label={query ? 'Searching...' : 'Loading products...'} />}
 
-        {!loading && error && (
-          <ErrorMessage
-            message={error.message}
-            onRetry={isSearching ? () => handleSearch(activeQuery) : loadProducts}
-          />
-        )}
+        {!loading && error && <ErrorMessage message={error.message} onRetry={load} />}
 
         {!loading && !error && products.length === 0 && (
           <EmptyState
-            icon={isSearching ? '🔍' : '🛒'}
-            title={isSearching ? 'No products found' : 'No products available'}
-            message={
-              isSearching
-                ? `We couldn't find anything matching "${activeQuery}".`
-                : 'Check back soon — products are being added.'
-            }
+            icon={query ? '🔍' : '🛒'}
+            title={query ? 'No products found' : 'No products available'}
+            message={query ? `We couldn't find anything matching "${query}".` : 'Check back soon — products are being added.'}
           />
         )}
 
@@ -102,28 +125,39 @@ function ComparePage() {
           <>
             <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
               <p className="text-muted small mb-0" role="status">
-                {isSearching
-                  ? `${visible.length} result${visible.length === 1 ? '' : 's'} for "${activeQuery}"`
-                  : `${visible.length} product${visible.length === 1 ? '' : 's'}`}
+                {query ? `${pluralize(visible.length, 'result')} for "${query}"` : pluralize(visible.length, 'product')}
                 {category ? ` in ${category}` : ''}
+                {platformName ? ` on ${platformName}` : ''}
               </p>
-              {categories.length > 1 && (
-                <div className="d-flex flex-wrap gap-2" role="group" aria-label="Filter by category">
-                  {['', ...categories].map((c) => (
-                    <button
-                      key={c || 'all'}
-                      type="button"
-                      className={`btn btn-sm ${category === c ? 'btn-forest' : 'btn-outline-forest'}`}
-                      aria-pressed={category === c}
-                      onClick={() => setCategory(c)}
-                    >
-                      {c || 'All'}
-                    </button>
-                  ))}
-                </div>
-              )}
+              <ProductFilters
+                categories={categories}
+                category={category}
+                onCategory={(c) => setParam('category', c)}
+                platformId={platformId}
+                onPlatform={(p) => setParam('platform', p)}
+                sort={sort}
+                onSort={(s) => setParam('sort', s === 'name' ? '' : s)}
+              />
             </div>
-            <ProductGrid products={visible} />
+
+            {comparisons.loading === false && Object.keys(comparisons.errors).length > 0 && (
+              <ErrorMessage
+                message={`Prices could not be loaded for ${pluralize(Object.keys(comparisons.errors).length, 'product')}.`}
+                onRetry={comparisons.reload}
+              />
+            )}
+
+            {visible.length === 0 ? (
+              <EmptyState
+                icon="🧺"
+                title="Nothing matches these filters"
+                message={hasFilters ? `No product is priced${platformName ? ` on ${platformName}` : ''}${category ? ` in ${category}` : ''}.` : ''}
+                actionLabel={hasFilters ? 'Clear filters' : undefined}
+                actionTo={hasFilters ? `/compare${query ? `?q=${encodeURIComponent(query)}` : ''}` : undefined}
+              />
+            ) : (
+              <ProductGrid products={visible} pricingById={pricingById} />
+            )}
           </>
         )}
       </section>

@@ -1,6 +1,12 @@
-node_modules
-dist
+node_modules/
+dist/
+build/
+coverage/
+playwright-report/
+test-results/
+.vite/
 .env
-.env.local
+.env.*
+!.env.example
 *.log
-.DS_Store.vite/
+.DS_Store

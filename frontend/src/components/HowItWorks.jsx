@@ -5,7 +5,7 @@ const steps = [
   },
   {
     title: 'Compare across platforms',
-    description: 'See the live price on Blinkit, Zepto, Instamart and Flipkart Minutes, side by side.'
+    description: 'See the price on Blinkit, Zepto, Instamart and Flipkart Minutes, side by side.'
   },
   {
     title: 'Buy from the best deal',

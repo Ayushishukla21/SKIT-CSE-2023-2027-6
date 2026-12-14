@@ -9,6 +9,10 @@
  *   compareProduct(id)
  *   getProductHistory(id, platformId)
  *
+ * Version 2 additions (docs/API_CONTRACT.md section 3.8, implemented by the backend in
+ * December 2026 and awaiting joint sign-off): getRecommendations, planBasket,
+ * getPriceDrops, getCollectionStatus. They never run in mock mode: nothing is invented.
+ *
  * Components must never call fetch/axios directly and must never import
  * mockData.js directly — everything goes through this file.
  *
@@ -19,7 +23,10 @@
 import * as mock from './mockData'
 
 const USE_MOCK = import.meta.env.VITE_USE_MOCK === 'true'
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000'
+const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000').replace(/\/+$/, '')
+
+/** True only when VITE_USE_MOCK=true. The UI shows a banner whenever this is on. */
+export const isMockMode = USE_MOCK
 
 /**
  * Standard error shape thrown by every function in this file.
@@ -147,4 +154,47 @@ export async function getProductPrediction(id, platformId, days) {
     throw new ApiError('PREDICTION_UNAVAILABLE', 'Price prediction is not available in mock mode.', 404)
   }
   return request(`/products/${encodeURIComponent(id)}/prediction`, { platform_id: platformId, days })
+}
+
+
+/* ================================================================ */
+/* Version 2 endpoints (API_CONTRACT.md 3.8). Backend-only: in mock  */
+/* mode they fail with MOCK_UNSUPPORTED instead of inventing data.   */
+/* ================================================================ */
+function mockUnsupported(what) {
+  return new ApiError('MOCK_UNSUPPORTED', `${what} is not available in mock mode.`)
+}
+
+/* GET /api/products/<id>/recommendations */
+export async function getRecommendations(id) {
+  if (USE_MOCK) throw mockUnsupported('Recommendations')
+  return request(`/products/${encodeURIComponent(id)}/recommendations`)
+}
+
+/* GET /api/basket?items=1:2,4:1&budget=300 — items: [{ productId, quantity }] */
+export async function planBasket(items, budget) {
+  if (USE_MOCK) throw mockUnsupported('The budget planner')
+  const encoded = items.map((i) => `${i.productId}:${i.quantity}`).join(',')
+  return request('/basket', { items: encoded, budget })
+}
+
+/* GET /api/alerts/price-drops?min_percent=5&product_id=1 */
+export async function getPriceDrops({ minPercent, productId } = {}) {
+  if (USE_MOCK) throw mockUnsupported('Price-drop alerts')
+  return request('/alerts/price-drops', { min_percent: minPercent, product_id: productId })
+}
+
+/* GET /api/collection/status */
+export async function getCollectionStatus() {
+  if (USE_MOCK) throw mockUnsupported('Source status')
+  return request('/collection/status')
+}
+
+/*
+ * Shopping assistant. The backend has no chat endpoint (the chatbot engine exists only as a
+ * Python module in data_pipeline/), so this always reports unavailable. When an endpoint is
+ * agreed, replace the body with a request() call; the chat page needs no other change.
+ */
+export async function askAssistant() {
+  throw new ApiError('CHATBOT_UNAVAILABLE', 'The shopping assistant backend is not connected yet.')
 }
