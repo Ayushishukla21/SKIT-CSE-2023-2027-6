@@ -1,4 +1,8 @@
-function PlatformPriceCard({ entry, isBest }) {
+import PriceStatusBadge from './PriceStatusBadge'
+import { entrySource, entryStatus, entryUpdatedAt } from '../utils/priceStatus'
+
+function PlatformPriceCard({ entry, isBest, meta }) {
+  const status = entryStatus(entry, meta)
   const cardClass = `sc-platform-card${isBest ? ' is-best' : ''}${!entry.available ? ' is-unavailable' : ''}${
     entry.noData ? ' is-nodata' : ''
   }`
@@ -19,6 +23,15 @@ function PlatformPriceCard({ entry, isBest }) {
       ) : (
         <p className="h6 text-muted mb-1">Unavailable</p>
       )}
+
+      <div className="mt-1">
+        <PriceStatusBadge
+          status={status}
+          source={status === 'UNAVAILABLE' ? null : entrySource(entry, meta)}
+          updatedAt={status === 'UNAVAILABLE' ? null : entryUpdatedAt(entry, meta)}
+          showDetails
+        />
+      </div>
 
       {entry.offer && (
         <span className="sc-offer-tag d-inline-block mt-1">

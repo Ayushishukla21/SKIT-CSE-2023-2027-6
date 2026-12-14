@@ -4,6 +4,11 @@ import DemoBadge from './DemoBadge'
 import EmptyState from './EmptyState'
 import PriceHistory from './PriceHistory'
 import PricePrediction from './PricePrediction'
+import RecommendationCard from './RecommendationCard'
+import ErrorMessage from './ErrorMessage'
+import { getRecommendations } from '../services/api'
+import { useApi } from '../hooks/useApi'
+import { sourceLabel } from '../utils/priceStatus'
 
 // Fixed platform seed from docs/DATA_SCHEMA.md section 2 (platforms table).
 // Used only to keep all four platform slots visible in the UI even if the
@@ -61,6 +66,32 @@ export function formatDate(isoString) {
 
 function formatPrice(value) {
   return value == null || Number.isNaN(Number(value)) ? '—' : `₹${Number(value).toFixed(2)}`
+}
+
+function PriceInsights({ summary, meta, pincode }) {
+  const { lowest_price: low, highest_price: high, potential_saving: saving, best_platform: best } = summary
+  const percent = high > 0 && saving != null ? ((saving / high) * 100).toFixed(1) : null
+  return (
+    <ul className="small mb-0" aria-label="Price insights">
+      {best && low != null && <li>Cheapest now: {best} at {formatPrice(low)}.</li>}
+      {percent !== null && saving > 0 && <li>Choosing it over the dearest platform saves {formatPrice(saving)} ({percent}%).</li>}
+      {saving === 0 && <li>Every available platform charges the same price.</li>}
+      {meta && meta.data_source && <li>Source: {sourceLabel(meta.data_source)}{pincode ? `, delivery pincode ${pincode}` : ''}.</li>}
+    </ul>
+  )
+}
+
+function ProductRecommendation({ productId }) {
+  const { data, error, loading, reload } = useApi(() => getRecommendations(productId), [productId])
+  if (loading) return <p className="text-muted small mb-0">Loading recommendation...</p>
+  if (error) {
+    return error.code === 'MOCK_UNSUPPORTED' ? (
+      <p className="text-muted small mb-0">Recommendations are not available in mock mode.</p>
+    ) : (
+      <ErrorMessage message={`Recommendation unavailable: ${error.message}`} onRetry={reload} />
+    )
+  }
+  return <RecommendationCard data={data} />
 }
 
 function PriceComparison({ product, prices, summary, meta }) {
@@ -128,10 +159,26 @@ function PriceComparison({ product, prices, summary, meta }) {
         <div className="row g-3">
           {platformSlots.map((entry) => (
             <div className="col-6 col-md-3" key={entry.platform_id}>
-              <PlatformPriceCard entry={entry} isBest={entry.available && entry.platform === safeSummary.best_platform} />
+              <PlatformPriceCard entry={entry} meta={meta} isBest={entry.available && entry.platform === safeSummary.best_platform} />
             </div>
           ))}
         </div>
+      )}
+
+      {hasPrices && (
+        <section className="mt-4" aria-label="Price insights and recommendation">
+          <div className="row g-3">
+            <div className="col-md-5">
+              <div className="sc-panel h-100">
+                <h3 className="h6">Price insights</h3>
+                <PriceInsights summary={safeSummary} meta={meta} pincode={meta && meta.pincode} />
+              </div>
+            </div>
+            <div className="col-md-7">
+              <ProductRecommendation productId={product.id} />
+            </div>
+          </div>
+        </section>
       )}
 
       <PriceHistory productId={product.id} />
