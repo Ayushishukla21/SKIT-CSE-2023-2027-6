@@ -1,26 +1,32 @@
-name: Progress Report Auto-Commit
+
+name: Weekly Progress Report Auto-Commit
 
 on:
   schedule:
-    # Every Thursday at 11:59 PM IST (18:29 UTC)
+    # Every Thursday at 11:59 PM IST
     - cron: '29 18 * * 4'
+
   workflow_dispatch:
     inputs:
       report_type:
-        description: "Choose the report to generate"
+        description: 'Select report type'
         required: true
-        default: weekly
+        default: 'weekly'
         type: choice
         options:
           - weekly
           - monthly
+
       start_date:
-        description: "Monthly report start date (YYYY-MM-DD)"
+        description: 'Start date (for monthly report)'
         required: false
+        default: '2026-11-15'
         type: string
+
       end_date:
-        description: "Monthly report end date (YYYY-MM-DD)"
+        description: 'End date (for monthly report)'
         required: false
+        default: '2026-12-15'
         type: string
 
 permissions:
@@ -40,3 +46,40 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
+          python-version: '3.x'
+
+      - name: Install PDF & Graph Dependencies
+        run: |
+          pip install reportlab matplotlib
+
+      - name: Generate Weekly PDF Report
+        if: github.event_name == 'schedule' || inputs.report_type == 'weekly'
+        run: |
+          python generate_report.py weekly
+
+      - name: Generate Monthly PDF Report
+        if: github.event_name == 'workflow_dispatch' && inputs.report_type == 'monthly'
+        run: |
+          python generate_report.py custom "${{ inputs.start_date }}" "${{ inputs.end_date }}"
+
+      - name: Move PDF to Reports Directory & Commit
+        run: |
+          mkdir -p weekly_reports
+
+          if [ "${{ github.event_name }}" = "schedule" ] || [ "${{ inputs.report_type }}" = "weekly" ]; then
+            mv *_Weekly_Progress_Report_Form-3_*.pdf weekly_reports/
+          else
+            mv *_Team_Progress_Report_*.pdf weekly_reports/
+          fi
+
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "github-actions[bot]@users.noreply.github.com"
+
+          git add weekly_reports/
+
+          if git diff --staged --quiet; then
+            echo "No new changes or reports to commit."
+          else
+            git commit -m "docs: archive Form-3 progress report [skip ci]"
+            git push
+          fi
