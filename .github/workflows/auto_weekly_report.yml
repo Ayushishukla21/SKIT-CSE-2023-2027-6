@@ -3,7 +3,6 @@ name: Weekly Progress Report Auto-Commit
 
 on:
   schedule:
-    # Every Thursday at 11:59 PM IST (18:29 UTC)
     - cron: '29 18 * * 4'
 
   workflow_dispatch:
@@ -18,13 +17,13 @@ on:
           - monthly
 
       start_date:
-        description: 'Start Date (YYYY-MM-DD)'
+        description: 'Monthly Report Start Date'
         required: false
         default: '2026-11-15'
         type: string
 
       end_date:
-        description: 'End Date (YYYY-MM-DD)'
+        description: 'Monthly Report End Date'
         required: false
         default: '2026-12-15'
         type: string
@@ -52,20 +51,19 @@ jobs:
         run: |
           pip install reportlab matplotlib
 
-      # Generate Weekly Report
       - name: Generate Weekly PDF Report
         if: github.event_name == 'schedule' || inputs.report_type == 'weekly'
         run: |
           python generate_report.py weekly
 
-      # Generate Monthly Report with Custom Dates
       - name: Generate Monthly PDF Report
         if: github.event_name == 'workflow_dispatch' && inputs.report_type == 'monthly'
+        env:
+          START_DATE: ${{ inputs.start_date }}
+          END_DATE: ${{ inputs.end_date }}
         run: |
-          python generate_report.py custom "${{ inputs.start_date }}" "${{ inputs.end_date }}"
+          python generate_report.py custom "$START_DATE" "$END_DATE"
 
-      # Move PDF and Commit to Repository
-      
       - name: Move PDF to Reports Directory & Commit
         run: |
           mkdir -p weekly_reports
@@ -76,7 +74,7 @@ jobs:
           if [ "${{ github.event_name }}" = "schedule" ] || [ "${{ inputs.report_type }}" = "weekly" ]; then
             mv *_Weekly_Progress_Report_Form-3_*.pdf weekly_reports/
           else
-            mv *_Team_Progress_Report_*.pdf weekly_reports/
+            mv *_Monthly_Progress_Report_Form-3_*.pdf weekly_reports/
           fi
 
           git config --global user.name "github-actions[bot]"
