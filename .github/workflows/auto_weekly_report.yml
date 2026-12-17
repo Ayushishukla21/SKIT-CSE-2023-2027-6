@@ -65,14 +65,18 @@ jobs:
           python generate_report.py custom "${{ inputs.start_date }}" "${{ inputs.end_date }}"
 
       # Move PDF and Commit to Repository
+      
       - name: Move PDF to Reports Directory & Commit
         run: |
           mkdir -p weekly_reports
 
+          echo "Generated PDF files:"
+          ls -lh *.pdf
+
           if [ "${{ github.event_name }}" = "schedule" ] || [ "${{ inputs.report_type }}" = "weekly" ]; then
             mv *_Weekly_Progress_Report_Form-3_*.pdf weekly_reports/
           else
-            mv *_Monthly_Progress_Report_Form-3_*.pdf weekly_reports/
+            mv *_Team_Progress_Report_*.pdf weekly_reports/
           fi
 
           git config --global user.name "github-actions[bot]"
