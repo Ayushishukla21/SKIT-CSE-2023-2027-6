@@ -1,18 +1,11 @@
-
-name: Monthly Progress Report Auto-Commit
+name: Weekly Progress Report Auto-Commit
 
 on:
-  workflow_dispatch:
-    inputs:
-      start_date:
-        description: 'Report Start Date (YYYY-MM-DD)'
-        required: true
-        default: '2026-11-15'
-
-      end_date:
-        description: 'Report End Date (YYYY-MM-DD)'
-        required: true
-        default: '2026-12-15'
+  schedule:
+    # Runs every Thursday at 11:59 PM IST (which corresponds to 18:29 UTC)
+    # Cron format: min hour day-of-month month day-of-week (4 = Thursday)
+    - cron: '29 18 * * 4'
+  workflow_dispatch: # Allows manual trigger anytime from the Actions tab
 
 permissions:
   contents: write
@@ -22,10 +15,9 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout Main Branch with Full Git History
+      - name: Checkout Repository with Full Git History
         uses: actions/checkout@v4
         with:
-          ref: main
           fetch-depth: 0
           token: ${{ secrets.GITHUB_TOKEN }}
 
@@ -38,24 +30,23 @@ jobs:
         run: |
           pip install reportlab matplotlib
 
-      - name: Generate Monthly PDF Report
+      - name: Generate Weekly PDF Report
         run: |
-          python generate_report.py custom "${{ inputs.start_date }}" "${{ inputs.end_date }}"
+          python generate_report.py weekly
 
-      - name: Move PDF to Monthly Reports Directory & Commit
+      - name: Move PDF to Weekly Reports Directory & Commit to Repository
         run: |
-          mkdir -p monthly_reports
-
-          mv *_Monthly_Progress_Report_Form-3_*.pdf monthly_reports/
+          mkdir -p weekly_reports
+          mv *_Weekly_Progress_Report_Form-3_*.pdf weekly_reports/
 
           git config --global user.name "github-actions[bot]"
           git config --global user.email "github-actions[bot]@users.noreply.github.com"
 
-          git add monthly_reports/
-
+          git add weekly_reports/
+          
           if git diff --staged --quiet; then
             echo "No new changes or reports to commit."
           else
-            git commit -m "docs: archive Form-3 monthly progress report [skip ci]"
-            git push origin main
+            git commit -m "docs: archive Form-3 weekly progress report [skip ci]"
+            git push
           fi
