@@ -16,6 +16,7 @@ from reportlab.platypus import (
 )
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 
+
 # -------------------------------------------------------------
 # CONFIGURATION
 # -------------------------------------------------------------
@@ -25,30 +26,31 @@ DEPARTMENT_NAME = "Department of Computer Science & Engineering"
 
 
 def get_repo_info():
-    """Extract repository name and current branch."""
+    """Get repository name and current branch."""
+
     repo_name = "Project-Repository"
     branch_name = "main"
 
     try:
         root_path = subprocess.check_output(
-            ['git', 'rev-parse', '--show-toplevel'],
-            encoding='utf-8'
+            ["git", "rev-parse", "--show-toplevel"],
+            encoding="utf-8"
         ).strip()
         repo_name = os.path.basename(root_path)
     except Exception:
         try:
             remote_url = subprocess.check_output(
-                ['git', 'config', '--get', 'remote.origin.url'],
-                encoding='utf-8'
+                ["git", "config", "--get", "remote.origin.url"],
+                encoding="utf-8"
             ).strip()
-            repo_name = remote_url.rstrip('/').split('/')[-1].replace('.git', '')
+            repo_name = remote_url.rstrip("/").split("/")[-1].replace(".git", "")
         except Exception:
             repo_name = os.path.basename(os.getcwd())
 
     try:
         branch_name = subprocess.check_output(
-            ['git', 'rev-parse', '--abbrev-ref', 'HEAD'],
-            encoding='utf-8'
+            ["git", "branch", "--show-current"],
+            encoding="utf-8"
         ).strip()
     except Exception:
         pass
@@ -56,21 +58,20 @@ def get_repo_info():
     return repo_name, branch_name
 
 
-def get_git_metrics(interval="weekly", start_date=None, end_date=None):
+def get_git_metrics(interval="custom", start_date=None, end_date=None):
     """
+    Reads commits ONLY from the main branch.
     Supported intervals: weekly, monthly, final, custom.
-    Custom report uses the specified start and end dates.
     """
 
     today = datetime.date.today()
 
     git_args = [
-        'git', 'log',
-        '--all',
-        '--no-merges',
-        '--pretty=format:COMMIT|||%h|||%an|||%ad|||%s',
-        '--date=short',
-        '--numstat'
+        "git", "log", "main",
+        "--no-merges",
+        "--pretty=format:COMMIT|||%h|||%an|||%ad|||%s",
+        "--date=short",
+        "--numstat"
     ]
 
     if interval == "weekly":
@@ -78,7 +79,10 @@ def get_git_metrics(interval="weekly", start_date=None, end_date=None):
             today - datetime.timedelta(days=7)
         ).strftime("%Y-%m-%d")
 
-        git_args.append(f"--since={since_date} 00:00:00")
+        git_args.extend([
+            f"--since={since_date} 00:00:00"
+        ])
+
         scope_title = f"Last 7 Days (Since {since_date})"
 
     elif interval == "monthly":
@@ -86,10 +90,14 @@ def get_git_metrics(interval="weekly", start_date=None, end_date=None):
             today - datetime.timedelta(days=30)
         ).strftime("%Y-%m-%d")
 
-        git_args.append(f"--since={since_date} 00:00:00")
+        git_args.extend([
+            f"--since={since_date} 00:00:00"
+        ])
+
         scope_title = f"Last 30 Days (Since {since_date})"
 
     elif interval == "custom":
+
         try:
             start_dt = datetime.datetime.strptime(
                 start_date, "%Y-%m-%d"
@@ -109,8 +117,10 @@ def get_git_metrics(interval="weekly", start_date=None, end_date=None):
                 "Start date cannot be after end date."
             )
 
-        git_args.append(f"--since={start_date} 00:00:00")
-        git_args.append(f"--until={end_date} 23:59:59")
+        git_args.extend([
+            f"--since={start_date} 00:00:00",
+            f"--until={end_date} 23:59:59"
+        ])
 
         scope_title = (
             f"{start_dt.strftime('%B %d, %Y')} to "
@@ -123,12 +133,12 @@ def get_git_metrics(interval="weekly", start_date=None, end_date=None):
     try:
         raw_output = subprocess.check_output(
             git_args,
-            encoding='utf-8',
-            errors='replace'
+            encoding="utf-8",
+            errors="replace"
         )
 
     except subprocess.CalledProcessError:
-        print("[ERROR] Git command failed. Please ensure you are inside a Git repository.")
+        print("[ERROR] Git command failed. Check that main branch exists.")
         return None, None, None, scope_title
 
     students = defaultdict(
@@ -144,24 +154,26 @@ def get_git_metrics(interval="weekly", start_date=None, end_date=None):
     student_logs = defaultdict(list)
 
     current_author = None
-    current_date_str = None
 
-    for line in raw_output.strip().split('\n'):
+    for line in raw_output.splitlines():
+
         line = line.strip()
 
         if not line:
             continue
 
-        if line.startswith('COMMIT|||'):
-            parts = line.split('|||')
+        if line.startswith("COMMIT|||"):
 
-            if len(parts) >= 5:
-                sha = parts[1].strip()
-                author = parts[2].strip()
-                date_str = parts[3].strip()
-                msg = parts[4].strip()
-            else:
+            parts = line.split("|||")
+
+            if len(parts) < 5:
+                current_author = None
                 continue
+
+            sha = parts[1].strip()
+            author = parts[2].strip()
+            date_str = parts[3].strip()
+            msg = parts[4].strip()
 
             # Ignore automated bot commits.
             if "bot" in author.lower() or "github-actions" in author.lower():
@@ -169,10 +181,9 @@ def get_git_metrics(interval="weekly", start_date=None, end_date=None):
                 continue
 
             current_author = author
-            current_date_str = date_str
 
             students[current_author]["commits"] += 1
-            students[current_author]["active_days"].add(current_date_str)
+            students[current_author]["active_days"].add(date_str)
 
             student_logs[current_author].append(
                 (date_str, sha, msg)
@@ -180,7 +191,7 @@ def get_git_metrics(interval="weekly", start_date=None, end_date=None):
 
             try:
                 dt = datetime.datetime.strptime(
-                    current_date_str, "%Y-%m-%d"
+                    date_str, "%Y-%m-%d"
                 ).date()
 
                 if interval == "weekly":
@@ -200,7 +211,8 @@ def get_git_metrics(interval="weekly", start_date=None, end_date=None):
             except Exception:
                 pass
 
-        elif current_author and not line.startswith('COMMIT|||'):
+        elif current_author:
+
             parts = line.split()
 
             if (
@@ -215,21 +227,21 @@ def get_git_metrics(interval="weekly", start_date=None, end_date=None):
 
 
 def create_charts(students, timeline_activity, interval):
-    """Generates visual workload and trend charts."""
+    """Generate the two report graphs."""
 
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11, 3.8))
 
     authors = list(students.keys())
     periods = sorted(timeline_activity.keys())
 
-    display_interval = (
-        "Monthly" if interval == "custom"
-        else interval.capitalize()
-    )
+    # ---------------------------------------------------------
+    # 1. Commit Timeline Graph
+    # ---------------------------------------------------------
 
-    # 1. Timeline Line Chart
     if periods and authors:
+
         for author in authors:
+
             counts = [
                 timeline_activity[p].get(author, 0)
                 for p in periods
@@ -238,39 +250,49 @@ def create_charts(students, timeline_activity, interval):
             ax1.plot(
                 periods,
                 counts,
-                marker='o',
+                marker="o",
                 linewidth=2,
                 label=author
             )
 
+        display_interval = (
+            "Monthly" if interval == "custom"
+            else interval.capitalize()
+        )
+
         ax1.set_title(
             f"Commit Timeline ({display_interval})",
             fontsize=10,
-            fontweight='bold'
+            fontweight="bold"
         )
 
         ax1.set_ylabel("Commits")
-        ax1.tick_params(axis='x', rotation=30)
-        ax1.grid(True, linestyle='--', alpha=0.5)
+        ax1.tick_params(axis="x", rotation=30)
+        ax1.grid(True, linestyle="--", alpha=0.5)
         ax1.legend(fontsize=8)
 
     else:
+
         ax1.text(
             0.5, 0.5,
             "No commits found in this interval",
-            ha='center', va='center'
+            ha="center", va="center"
         )
 
-    # 2. Net LOC Bar Chart
+    # ---------------------------------------------------------
+    # 2. Net Lines of Code Graph
+    # ---------------------------------------------------------
+
     if authors:
+
         net_loc = [
             students[a]["added"] - students[a]["deleted"]
             for a in authors
         ]
 
         colors_list = [
-            '#4E79A7', '#F28E2B', '#E15759',
-            '#76B7B2', '#59A14F'
+            "#4E79A7", "#F28E2B", "#E15759",
+            "#76B7B2", "#59A14F"
         ]
 
         ax2.bar(
@@ -283,30 +305,41 @@ def create_charts(students, timeline_activity, interval):
         ax2.set_title(
             "Net Lines of Code Written",
             fontsize=10,
-            fontweight='bold'
+            fontweight="bold"
         )
 
         ax2.set_ylabel("LOC (Added - Deleted)")
-        ax2.grid(axis='y', linestyle='--', alpha=0.5)
+        ax2.grid(axis="y", linestyle="--", alpha=0.5)
 
     else:
+
         ax2.text(
             0.5, 0.5,
             "No LOC changes recorded",
-            ha='center', va='center'
+            ha="center", va="center"
         )
 
     plt.tight_layout()
 
     img_buffer = io.BytesIO()
-    plt.savefig(img_buffer, format='png', dpi=200)
+
+    plt.savefig(
+        img_buffer,
+        format="png",
+        dpi=200
+    )
+
     plt.close()
     img_buffer.seek(0)
 
-    return Image(img_buffer, width=500, height=170)
+    return Image(
+        img_buffer,
+        width=500,
+        height=170
+    )
 
 
-def generate_pdf(interval="weekly", start_date=None, end_date=None):
+def generate_pdf(interval="custom", start_date=None, end_date=None):
 
     repo_name, branch_name = get_repo_info()
 
@@ -314,8 +347,7 @@ def generate_pdf(interval="weekly", start_date=None, end_date=None):
         interval, start_date, end_date
     )
 
-    if interval == "custom":
-        branch_name = "All branches"
+    branch_name = "main"
 
     if students is None:
         return
@@ -323,28 +355,36 @@ def generate_pdf(interval="weekly", start_date=None, end_date=None):
     date_stamp = datetime.date.today().strftime("%Y-%m-%d")
 
     if interval == "weekly":
+
         report_title = "Weekly Progress Report (Form-3)"
+
         doc_name = (
             f"{repo_name}_Weekly_Progress_Report_Form-3_"
             f"{date_stamp}.pdf"
         )
 
     elif interval == "monthly":
+
         report_title = "Monthly Progress Report (Form-3)"
+
         doc_name = (
             f"{repo_name}_Monthly_Progress_Report_Form-3_"
             f"{date_stamp}.pdf"
         )
 
     elif interval == "custom":
+
         report_title = "Monthly Progress Report (Form-3)"
+
         doc_name = (
             f"{repo_name}_Monthly_Progress_Report_Form-3_"
             f"{start_date}_to_{end_date}.pdf"
         )
 
     else:
+
         report_title = "Final Project Evaluation Report"
+
         doc_name = f"{repo_name}_Final_Report_{date_stamp}.pdf"
 
     doc = SimpleDocTemplate(
@@ -359,84 +399,113 @@ def generate_pdf(interval="weekly", start_date=None, end_date=None):
     styles = getSampleStyleSheet()
 
     college_style = ParagraphStyle(
-        'CollegeStyle', parent=styles['Heading1'],
-        fontSize=13.5, leading=17,
+        "CollegeStyle",
+        parent=styles["Heading1"],
+        fontSize=13.5,
+        leading=17,
         textColor=colors.HexColor("#0F172A"),
-        alignment=1, spaceAfter=2
+        alignment=1,
+        spaceAfter=2
     )
 
     dept_style = ParagraphStyle(
-        'DeptStyle', parent=styles['Normal'],
-        fontSize=9.5, leading=13,
+        "DeptStyle",
+        parent=styles["Normal"],
+        fontSize=9.5,
+        leading=13,
         textColor=colors.HexColor("#475569"),
-        alignment=1, spaceAfter=6
+        alignment=1,
+        spaceAfter=6
     )
 
     title_style = ParagraphStyle(
-        'TitleStyle', parent=styles['Heading2'],
-        fontSize=13, leading=17,
+        "TitleStyle",
+        parent=styles["Heading2"],
+        fontSize=13,
+        leading=17,
         textColor=colors.HexColor("#1A365D"),
-        alignment=1, spaceAfter=5
+        alignment=1,
+        spaceAfter=5
     )
 
     repo_style = ParagraphStyle(
-        'RepoStyle', parent=styles['Normal'],
-        fontSize=9.5, leading=14,
+        "RepoStyle",
+        parent=styles["Normal"],
+        fontSize=9.5,
+        leading=14,
         textColor=colors.HexColor("#0F172A"),
         spaceAfter=3
     )
 
     meta_style = ParagraphStyle(
-        'MetaStyle', parent=styles['Normal'],
+        "MetaStyle",
+        parent=styles["Normal"],
         fontSize=8.5,
         textColor=colors.HexColor("#64748B"),
         spaceAfter=8
     )
 
     section_style = ParagraphStyle(
-        'SectionStyle', parent=styles['Heading2'],
-        fontSize=10.5, leading=14,
+        "SectionStyle",
+        parent=styles["Heading2"],
+        fontSize=10.5,
+        leading=14,
         textColor=colors.HexColor("#0F172A"),
-        spaceBefore=7, spaceAfter=4
+        spaceBefore=7,
+        spaceAfter=4
     )
 
     sub_section_style = ParagraphStyle(
-        'SubSectionStyle', parent=styles['Heading3'],
-        fontSize=9, leading=12,
+        "SubSectionStyle",
+        parent=styles["Heading3"],
+        fontSize=9,
+        leading=12,
         textColor=colors.HexColor("#2563EB"),
-        spaceBefore=5, spaceAfter=2
+        spaceBefore=5,
+        spaceAfter=2
     )
 
     msg_style = ParagraphStyle(
-        'MsgStyle', parent=styles['Normal'],
-        fontSize=8, leading=10,
+        "MsgStyle",
+        parent=styles["Normal"],
+        fontSize=8,
+        leading=10,
         textColor=colors.HexColor("#1E293B")
     )
 
     meta_cell_style = ParagraphStyle(
-        'MetaCellStyle', parent=styles['Normal'],
-        fontSize=8, leading=10,
+        "MetaCellStyle",
+        parent=styles["Normal"],
+        fontSize=8,
+        leading=10,
         textColor=colors.HexColor("#475569"),
         alignment=1
     )
 
     marks_style = ParagraphStyle(
-        'MarksStyle', parent=styles['Normal'],
-        fontSize=9, leading=12,
+        "MarksStyle",
+        parent=styles["Normal"],
+        fontSize=9,
+        leading=12,
         textColor=colors.HexColor("#0F172A"),
         alignment=1
     )
 
     sig_block_style = ParagraphStyle(
-        'SigBlockStyle', parent=styles['Normal'],
-        fontSize=9, leading=15,
+        "SigBlockStyle",
+        parent=styles["Normal"],
+        fontSize=9,
+        leading=15,
         textColor=colors.HexColor("#0F172A"),
         alignment=0
     )
 
     story = []
 
+    # ---------------------------------------------------------
     # 1. Header
+    # ---------------------------------------------------------
+
     story.append(
         Paragraph(
             f"<b>{html.escape(COLLEGE_NAME)}</b>",
@@ -460,7 +529,10 @@ def generate_pdf(interval="weekly", start_date=None, end_date=None):
 
     story.append(Spacer(1, 3))
 
-    # 2. Metadata
+    # ---------------------------------------------------------
+    # 2. Repository Details
+    # ---------------------------------------------------------
+
     story.append(
         Paragraph(
             f"<b>Project Repository:</b> "
@@ -473,14 +545,17 @@ def generate_pdf(interval="weekly", start_date=None, end_date=None):
 
     story.append(
         Paragraph(
-            f"<b>Evaluation Window:</b> {scope_title} "
+            f"<b>Evaluation Window:</b> {html.escape(scope_title)} "
             f"&nbsp;|&nbsp; <b>Generated On:</b> "
             f"{datetime.date.today().strftime('%B %d, %Y')}",
             meta_style
         )
     )
 
+    # ---------------------------------------------------------
     # 3. Individual Contribution Breakdown
+    # ---------------------------------------------------------
+
     story.append(
         Paragraph(
             "1. Individual Contribution Breakdown",
@@ -502,7 +577,9 @@ def generate_pdf(interval="weekly", start_date=None, end_date=None):
     ]]
 
     if students:
+
         for name, data in students.items():
+
             pct = (
                 data["commits"] / total_commits * 100
                 if total_commits > 0 else 0
@@ -520,6 +597,7 @@ def generate_pdf(interval="weekly", start_date=None, end_date=None):
             ])
 
     else:
+
         table_data.append([
             "No commits found in this period.",
             "-", "-", "-", "-", "-"
@@ -531,16 +609,16 @@ def generate_pdf(interval="weekly", start_date=None, end_date=None):
     )
 
     table.setStyle(TableStyle([
-        ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor("#1E293B")),
-        ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
-        ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
-        ('ALIGN', (0, 1), (0, -1), 'LEFT'),
-        ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-        ('FONTSIZE', (0, 0), (-1, -1), 8),
-        ('BOTTOMPADDING', (0, 0), (-1, -1), 3.5),
-        ('TOPPADDING', (0, 0), (-1, -1), 3.5),
-        ('GRID', (0, 0), (-1, -1), 0.5, colors.HexColor("#CBD5E1")),
-        ('ROWBACKGROUNDS', (0, 1), (-1, -1), [
+        ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#1E293B")),
+        ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+        ("ALIGN", (0, 0), (-1, -1), "CENTER"),
+        ("ALIGN", (0, 1), (0, -1), "LEFT"),
+        ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+        ("FONTSIZE", (0, 0), (-1, -1), 8),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 3.5),
+        ("TOPPADDING", (0, 0), (-1, -1), 3.5),
+        ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#CBD5E1")),
+        ("ROWBACKGROUNDS", (0, 1), (-1, -1), [
             colors.white,
             colors.HexColor("#F8FAFC")
         ]),
@@ -549,7 +627,10 @@ def generate_pdf(interval="weekly", start_date=None, end_date=None):
     story.append(table)
     story.append(Spacer(1, 6))
 
-    # 4. Visual Charts
+    # ---------------------------------------------------------
+    # 4. Visual Trends & Volume
+    # ---------------------------------------------------------
+
     story.append(
         Paragraph(
             "2. Visual Trends & Volume",
@@ -558,34 +639,36 @@ def generate_pdf(interval="weekly", start_date=None, end_date=None):
     )
 
     chart_image = create_charts(
-        students, timeline_activity, interval
+        students,
+        timeline_activity,
+        interval
     )
 
     story.append(chart_image)
     story.append(Spacer(1, 6))
 
-    # 5. Detailed Commit Logs
-    display_interval = (
-        "Monthly" if interval == "custom"
-        else interval.capitalize()
-    )
+    # ---------------------------------------------------------
+    # 5. Detailed Commit Logs & Mentor Evaluation
+    # ---------------------------------------------------------
 
     story.append(
         Paragraph(
-            f"3. Detailed Commit Logs & Mentor Evaluation ({display_interval})",
+            "3. Detailed Commit Logs & Mentor Evaluation (Monthly)",
             section_style
         )
     )
 
     if not student_logs:
+
         story.append(
             Paragraph(
                 "<i>No commit logs found for this timeframe.</i>",
-                styles['Normal']
+                styles["Normal"]
             )
         )
 
     else:
+
         for student_name, logs in student_logs.items():
 
             student_section = []
@@ -641,32 +724,36 @@ def generate_pdf(interval="weekly", start_date=None, end_date=None):
             )
 
             t_style = [
-                ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor("#475569")),
-                ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
-                ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
-                ('ALIGN', (3, 0), (3, -1), 'CENTER'),
-                ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-                ('FONTSIZE', (0, 0), (-1, -1), 7.5),
-                ('BOTTOMPADDING', (0, 0), (-1, -1), 2.5),
-                ('TOPPADDING', (0, 0), (-1, -1), 2.5),
-                ('GRID', (0, 0), (-1, -1), 0.5, colors.HexColor("#CBD5E1")),
-                ('ROWBACKGROUNDS', (0, 1), (2, -1), [
+                ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#475569")),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                ("ALIGN", (3, 0), (3, -1), "CENTER"),
+                ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                ("FONTSIZE", (0, 0), (-1, -1), 7.5),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 2.5),
+                ("TOPPADDING", (0, 0), (-1, -1), 2.5),
+                ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#CBD5E1")),
+                ("ROWBACKGROUNDS", (0, 1), (2, -1), [
                     colors.white,
                     colors.HexColor("#F8FAFC")
                 ]),
-                ('SPAN', (3, 1), (3, num_rows - 1)),
-                ('VALIGN', (3, 1), (3, num_rows - 1), 'MIDDLE'),
-                ('BACKGROUND', (3, 1), (3, num_rows - 1),
+                ("SPAN", (3, 1), (3, num_rows - 1)),
+                ("VALIGN", (3, 1), (3, num_rows - 1), "MIDDLE"),
+                ("BACKGROUND", (3, 1), (3, num_rows - 1),
                  colors.HexColor("#FEF3C7")),
             ]
 
             log_table.setStyle(TableStyle(t_style))
+
             student_section.append(log_table)
             student_section.append(Spacer(1, 5))
 
             story.append(KeepTogether(student_section))
 
-    # 6. Symmetrical Signatures
+    # ---------------------------------------------------------
+    # 6. Signatures
+    # ---------------------------------------------------------
+
     story.append(Spacer(1, 16))
 
     mentor_cell = [
@@ -707,12 +794,12 @@ def generate_pdf(interval="weekly", start_date=None, end_date=None):
     )
 
     sig_table.setStyle(TableStyle([
-        ('VALIGN', (0, 0), (-1, -1), 'TOP'),
-        ('LEFTPADDING', (0, 0), (0, -1), 0),
-        ('LEFTPADDING', (1, 0), (1, -1), 40),
-        ('RIGHTPADDING', (0, 0), (-1, -1), 0),
-        ('BOTTOMPADDING', (0, 0), (-1, -1), 0),
-        ('TOPPADDING', (0, 0), (-1, -1), 0),
+        ("VALIGN", (0, 0), (-1, -1), "TOP"),
+        ("LEFTPADDING", (0, 0), (0, -1), 0),
+        ("LEFTPADDING", (1, 0), (1, -1), 40),
+        ("RIGHTPADDING", (0, 0), (-1, -1), 0),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 0),
+        ("TOPPADDING", (0, 0), (-1, -1), 0),
     ]))
 
     story.append(KeepTogether(sig_table))
@@ -726,10 +813,16 @@ def generate_pdf(interval="weekly", start_date=None, end_date=None):
     )
 
 
+# -------------------------------------------------------------
+# MAIN
+# -------------------------------------------------------------
+
 if __name__ == "__main__":
 
     chosen_interval = (
-        sys.argv[1].lower() if len(sys.argv) > 1 else "weekly"
+        sys.argv[1].lower()
+        if len(sys.argv) > 1
+        else "custom"
     )
 
     if chosen_interval == "custom":
@@ -746,4 +839,5 @@ if __name__ == "__main__":
         )
 
     else:
+
         generate_pdf(chosen_interval)
