@@ -1,32 +1,18 @@
 
-name: Weekly Progress Report Auto-Commit
+name: Monthly Progress Report Auto-Commit
 
 on:
-  schedule:
-    - cron: '29 18 * * 4'
-
   workflow_dispatch:
     inputs:
-      report_type:
-        description: 'Select Report Type'
-        required: true
-        default: 'weekly'
-        type: choice
-        options:
-          - weekly
-          - monthly
-
       start_date:
-        description: 'Monthly Report Start Date'
-        required: false
+        description: 'Report Start Date (YYYY-MM-DD)'
+        required: true
         default: '2026-11-15'
-        type: string
 
       end_date:
-        description: 'Monthly Report End Date'
-        required: false
+        description: 'Report End Date (YYYY-MM-DD)'
+        required: true
         default: '2026-12-15'
-        type: string
 
 permissions:
   contents: write
@@ -36,9 +22,10 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout Repository with Full Git History
+      - name: Checkout Main Branch with Full Git History
         uses: actions/checkout@v4
         with:
+          ref: main
           fetch-depth: 0
           token: ${{ secrets.GITHUB_TOKEN }}
 
@@ -51,40 +38,24 @@ jobs:
         run: |
           pip install reportlab matplotlib
 
-      - name: Generate Weekly PDF Report
-        if: github.event_name == 'schedule' || inputs.report_type == 'weekly'
-        run: |
-          python generate_report.py weekly
-
       - name: Generate Monthly PDF Report
-        if: github.event_name == 'workflow_dispatch' && inputs.report_type == 'monthly'
-        env:
-          START_DATE: ${{ inputs.start_date }}
-          END_DATE: ${{ inputs.end_date }}
         run: |
-          python generate_report.py custom "$START_DATE" "$END_DATE"
+          python generate_report.py custom "${{ inputs.start_date }}" "${{ inputs.end_date }}"
 
-      - name: Move PDF to Reports Directory & Commit
+      - name: Move PDF to Monthly Reports Directory & Commit
         run: |
-          mkdir -p weekly_reports
+          mkdir -p monthly_reports
 
-          echo "Generated PDF files:"
-          ls -lh *.pdf
-
-          if [ "${{ github.event_name }}" = "schedule" ] || [ "${{ inputs.report_type }}" = "weekly" ]; then
-            mv *_Weekly_Progress_Report_Form-3_*.pdf weekly_reports/
-          else
-            mv *_Monthly_Progress_Report_Form-3_*.pdf weekly_reports/
-          fi
+          mv *_Monthly_Progress_Report_Form-3_*.pdf monthly_reports/
 
           git config --global user.name "github-actions[bot]"
           git config --global user.email "github-actions[bot]@users.noreply.github.com"
 
-          git add weekly_reports/
+          git add monthly_reports/
 
           if git diff --staged --quiet; then
             echo "No new changes or reports to commit."
           else
-            git commit -m "docs: archive Form-3 progress report [skip ci]"
-            git push
+            git commit -m "docs: archive Form-3 monthly progress report [skip ci]"
+            git push origin main
           fi
