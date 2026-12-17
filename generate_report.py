@@ -17,7 +17,7 @@ from reportlab.platypus import (
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 
 # -------------------------------------------------------------
-# CONFIGURATION: Institution & Department Details
+# CONFIGURATION
 # -------------------------------------------------------------
 
 COLLEGE_NAME = "Swami Keshvanand Institute of Technology,Management & Gramothan, Jaipur"
@@ -59,7 +59,7 @@ def get_repo_info():
 def get_git_metrics(interval="weekly", start_date=None, end_date=None):
     """
     Supported intervals: weekly, monthly, final, custom.
-    Custom report includes both start_date and end_date.
+    Custom report uses the specified start and end dates.
     """
 
     today = datetime.date.today()
@@ -128,10 +128,7 @@ def get_git_metrics(interval="weekly", start_date=None, end_date=None):
         )
 
     except subprocess.CalledProcessError:
-        print(
-            "[ERROR] Git command failed. "
-            "Please ensure you are inside a Git repository."
-        )
+        print("[ERROR] Git command failed. Please ensure you are inside a Git repository.")
         return None, None, None, scope_title
 
     students = defaultdict(
@@ -225,6 +222,11 @@ def create_charts(students, timeline_activity, interval):
     authors = list(students.keys())
     periods = sorted(timeline_activity.keys())
 
+    display_interval = (
+        "Monthly" if interval == "custom"
+        else interval.capitalize()
+    )
+
     # 1. Timeline Line Chart
     if periods and authors:
         for author in authors:
@@ -242,7 +244,7 @@ def create_charts(students, timeline_activity, interval):
             )
 
         ax1.set_title(
-            f"Commit Timeline ({interval.capitalize()})",
+            f"Commit Timeline ({display_interval})",
             fontsize=10,
             fontweight='bold'
         )
@@ -357,103 +359,77 @@ def generate_pdf(interval="weekly", start_date=None, end_date=None):
     styles = getSampleStyleSheet()
 
     college_style = ParagraphStyle(
-        'CollegeStyle',
-        parent=styles['Heading1'],
-        fontSize=13.5,
-        leading=17,
+        'CollegeStyle', parent=styles['Heading1'],
+        fontSize=13.5, leading=17,
         textColor=colors.HexColor("#0F172A"),
-        alignment=1,
-        spaceAfter=2
+        alignment=1, spaceAfter=2
     )
 
     dept_style = ParagraphStyle(
-        'DeptStyle',
-        parent=styles['Normal'],
-        fontSize=9.5,
-        leading=13,
+        'DeptStyle', parent=styles['Normal'],
+        fontSize=9.5, leading=13,
         textColor=colors.HexColor("#475569"),
-        alignment=1,
-        spaceAfter=6
+        alignment=1, spaceAfter=6
     )
 
     title_style = ParagraphStyle(
-        'TitleStyle',
-        parent=styles['Heading2'],
-        fontSize=13,
-        leading=17,
+        'TitleStyle', parent=styles['Heading2'],
+        fontSize=13, leading=17,
         textColor=colors.HexColor("#1A365D"),
-        alignment=1,
-        spaceAfter=5
+        alignment=1, spaceAfter=5
     )
 
     repo_style = ParagraphStyle(
-        'RepoStyle',
-        parent=styles['Normal'],
-        fontSize=9.5,
-        leading=14,
+        'RepoStyle', parent=styles['Normal'],
+        fontSize=9.5, leading=14,
         textColor=colors.HexColor("#0F172A"),
         spaceAfter=3
     )
 
     meta_style = ParagraphStyle(
-        'MetaStyle',
-        parent=styles['Normal'],
+        'MetaStyle', parent=styles['Normal'],
         fontSize=8.5,
         textColor=colors.HexColor("#64748B"),
         spaceAfter=8
     )
 
     section_style = ParagraphStyle(
-        'SectionStyle',
-        parent=styles['Heading2'],
-        fontSize=10.5,
-        leading=14,
+        'SectionStyle', parent=styles['Heading2'],
+        fontSize=10.5, leading=14,
         textColor=colors.HexColor("#0F172A"),
-        spaceBefore=7,
-        spaceAfter=4
+        spaceBefore=7, spaceAfter=4
     )
 
     sub_section_style = ParagraphStyle(
-        'SubSectionStyle',
-        parent=styles['Heading3'],
-        fontSize=9,
-        leading=12,
+        'SubSectionStyle', parent=styles['Heading3'],
+        fontSize=9, leading=12,
         textColor=colors.HexColor("#2563EB"),
-        spaceBefore=5,
-        spaceAfter=2
+        spaceBefore=5, spaceAfter=2
     )
 
     msg_style = ParagraphStyle(
-        'MsgStyle',
-        parent=styles['Normal'],
-        fontSize=8,
-        leading=10,
+        'MsgStyle', parent=styles['Normal'],
+        fontSize=8, leading=10,
         textColor=colors.HexColor("#1E293B")
     )
 
     meta_cell_style = ParagraphStyle(
-        'MetaCellStyle',
-        parent=styles['Normal'],
-        fontSize=8,
-        leading=10,
+        'MetaCellStyle', parent=styles['Normal'],
+        fontSize=8, leading=10,
         textColor=colors.HexColor("#475569"),
         alignment=1
     )
 
     marks_style = ParagraphStyle(
-        'MarksStyle',
-        parent=styles['Normal'],
-        fontSize=9,
-        leading=12,
+        'MarksStyle', parent=styles['Normal'],
+        fontSize=9, leading=12,
         textColor=colors.HexColor("#0F172A"),
         alignment=1
     )
 
     sig_block_style = ParagraphStyle(
-        'SigBlockStyle',
-        parent=styles['Normal'],
-        fontSize=9,
-        leading=15,
+        'SigBlockStyle', parent=styles['Normal'],
+        fontSize=9, leading=15,
         textColor=colors.HexColor("#0F172A"),
         alignment=0
     )
@@ -589,10 +565,14 @@ def generate_pdf(interval="weekly", start_date=None, end_date=None):
     story.append(Spacer(1, 6))
 
     # 5. Detailed Commit Logs
+    display_interval = (
+        "Monthly" if interval == "custom"
+        else interval.capitalize()
+    )
+
     story.append(
         Paragraph(
-            f"3. Detailed Commit Logs & Mentor Evaluation "
-            f"({interval.capitalize()})",
+            f"3. Detailed Commit Logs & Mentor Evaluation ({display_interval})",
             section_style
         )
     )
@@ -747,11 +727,13 @@ def generate_pdf(interval="weekly", start_date=None, end_date=None):
 
 
 if __name__ == "__main__":
+
     chosen_interval = (
         sys.argv[1].lower() if len(sys.argv) > 1 else "weekly"
     )
 
     if chosen_interval == "custom":
+
         if len(sys.argv) != 4:
             raise SystemExit(
                 "Usage: python generate_report.py custom YYYY-MM-DD YYYY-MM-DD"
