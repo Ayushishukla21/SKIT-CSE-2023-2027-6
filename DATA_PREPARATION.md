@@ -391,6 +391,29 @@ Implements the conversational NLP assistant (`SmartCartChatbot`) assigned under 
 - **Walk-Forward Time-Series Cross-Validation (4-Fold `TimeSeriesSplit`):** Mean MAE `1.6355 INR`, Mean R² `0.9994`.
 - **Per-Product Evaluation Report (`data/processed/ml_model_evaluation_report.csv`):** Overall Mean MAPE `3.18%` across all 6 canonical products (`1.06%` on Tata Tea, `1.25%` on Aashirvaad Atta, `1.64%` on Amul Taaza Milk, `2.76%` on Maggi 2-Minute Noodles, `5.65%` on Tata Salt, `6.72%` on Parle-G Biscuits).
 
+---
+
+## 24. Ethical Web Scraping & Storefront Extraction Pipeline (`data_pipeline/scraper/`)
+
+### Purpose
+Implements the `ScraperService` component described in SRS Sections 1.3, 3.3, 6.2, and Figure 5.5 to extract grocery listings from platform HTML pages (`Blinkit`, `Zepto`, `Instamart`, `Flipkart Minutes`) in a compliant, fault-tolerant manner without altering backend or frontend code.
+
+### Module Components
+- **`data_pipeline/scraper/compliance.py`:**
+  - `RobotsComplianceChecker` (`urllib.robotparser`) checks `robots.txt` prior to any HTTP request.
+  - `RateLimiter` enforces configurable per-domain crawl delays.
+  - `BotProtectionDetector` halts immediately (`BLOCKED_BY_BOT_PROTECTION`) on HTTP 403/429 or CAPTCHA / Turnstile challenges—strictly refusing to bypass anti-bot controls.
+- **`data_pipeline/scraper/parsers.py`:**
+  - Platform-specific BeautifulSoup parsers (`BlinkitParser`, `ZeptoParser`, `InstamartParser`, `FlipkartMinutesParser`) extracting product title, brand, pack weight, selling price, MRP strikethrough, offer badge, and stock availability, with Schema.org `application/ld+json` fallback.
+- **`data_pipeline/scraper/fetcher.py`:**
+  - `PoliteHttpFetcher` supports both live HTTP scraping (via `requests` with compliance checks) and deterministic offline HTML snapshot parsing (`data/raw/html_snapshots/`).
+- **`data_pipeline/scraper/scraper_service.py`:**
+  - Matches extracted cards to canonical product IDs (`1..6`) via `canonical_matcher.py`, enforces unavailable-price rules (`available=False` -> null price, never `0`), logs unmatched/invalid cards separately, and exports:
+    - `data/raw/scraped_listings_raw.csv`
+    - `data/processed/scraped_prices_latest.csv`
+    - `data/processed/scraped_rejected_listings.csv`
+    - `data/processed/scraper_run_log.json`
+
 
 
 

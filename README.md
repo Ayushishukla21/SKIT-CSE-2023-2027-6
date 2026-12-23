@@ -18,6 +18,7 @@ python data_pipeline/run_pipeline.py
 ```
 
 ### Individual Modules
+- **Web Scraper & Storefront Extractor:** `python data_pipeline/scraper/scraper_service.py`
 - **Batch Price Processing:** `python data_pipeline/price_processing.py`
 - **Historical Data Preparation:** `python data_pipeline/prepare_historical_data.py`
 - **ML Price Prediction Model:** `python data_pipeline/price_prediction_model.py` (outputs `models/price_prediction_model.pkl` & `data/processed/ml_model_evaluation_report.csv`)

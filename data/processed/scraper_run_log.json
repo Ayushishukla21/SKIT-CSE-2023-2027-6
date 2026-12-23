@@ -1,0 +1,44 @@
+{
+  "executed_at": "2026-12-23T04:26:59Z",
+  "mode": "snapshot",
+  "data_source_label": "OFFLINE HTML SNAPSHOT DEMO",
+  "total_cards_parsed": 25,
+  "clean_matched_records": 24,
+  "rejected_records": 1,
+  "match_rate_pct": 96.0,
+  "elapsed_seconds": 0.046,
+  "platforms": {
+    "Blinkit": {
+      "platform_id": 1,
+      "fetch_status": "OK",
+      "source_url": "file:///C:/Users/User/.gemini/antigravity/scratch/SKIT-CSE-2023-2027-6/data/raw/html_snapshots/blinkit.html",
+      "cards_parsed": 7,
+      "matched_clean": 6,
+      "rejected": 1
+    },
+    "Zepto": {
+      "platform_id": 2,
+      "fetch_status": "OK",
+      "source_url": "file:///C:/Users/User/.gemini/antigravity/scratch/SKIT-CSE-2023-2027-6/data/raw/html_snapshots/zepto.html",
+      "cards_parsed": 6,
+      "matched_clean": 6,
+      "rejected": 0
+    },
+    "Instamart": {
+      "platform_id": 3,
+      "fetch_status": "OK",
+      "source_url": "file:///C:/Users/User/.gemini/antigravity/scratch/SKIT-CSE-2023-2027-6/data/raw/html_snapshots/instamart.html",
+      "cards_parsed": 6,
+      "matched_clean": 6,
+      "rejected": 0
+    },
+    "Flipkart Minutes": {
+      "platform_id": 4,
+      "fetch_status": "OK",
+      "source_url": "file:///C:/Users/User/.gemini/antigravity/scratch/SKIT-CSE-2023-2027-6/data/raw/html_snapshots/flipkart_minutes.html",
+      "cards_parsed": 6,
+      "matched_clean": 6,
+      "rejected": 0
+    }
+  }
+}

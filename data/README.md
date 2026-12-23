@@ -15,9 +15,14 @@ data/
 ├── prices.csv                             # Baseline snapshot prices across platforms
 ├── products.csv                           # Canonical product catalog (6 core grocery items)
 ├── raw/
+│   ├── html_snapshots/                    # Realistic offline storefront HTML fixtures (4 platforms)
 │   ├── historical_prices_raw.csv          # Raw historical observations (966 rows with dirty test cases)
-│   └── raw_prices.csv                     # Single-batch ingestion sample
+│   ├── raw_prices.csv                     # Single-batch ingestion sample
+│   └── scraped_listings_raw.csv           # Raw DOM-extracted storefront listings from ScraperService
 └── processed/
+    ├── scraped_prices_latest.csv          # Clean canonically matched scraper output (24 records)
+    ├── scraped_rejected_listings.csv      # Unmatched/invalid scraped cards rejected with reasons
+    ├── scraper_run_log.json               # Scraper run telemetry & per-platform status log
     ├── historical_prices_clean.csv        # Cleaned, normalized historical dataset (960 rows, 40 days)
     ├── ml_ready_prices.csv                # Backward-looking lag features (prev_price, price_change, calendar)
     ├── price_prediction_features.csv      # Training features for regression forecasting (917 available rows)

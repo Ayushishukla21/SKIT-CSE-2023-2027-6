@@ -1,0 +1,26 @@
+platform_id,platform,raw_title,raw_brand,pack_size_text,price_text,mrp_text,offer_text,stock_text,source_url,scraped_at
+1,Blinkit,Amul Taaza Toned Milk 1 Litre,Amul,1 Litre,₹68.00,₹72.00,,In Stock,file:///C:/Users/User/.gemini/antigravity/scratch/SKIT-CSE-2023-2027-6/data/raw/html_snapshots/blinkit.html,2026-12-23T04:26:59Z
+1,Blinkit,Aashirvaad Shudh Chakki Atta - 5 kg,Aashirvaad,,Rs. 265.00,Rs. 275.00,Flat ₹10 off,In Stock,file:///C:/Users/User/.gemini/antigravity/scratch/SKIT-CSE-2023-2027-6/data/raw/html_snapshots/blinkit.html,2026-12-23T04:26:59Z
+1,Blinkit,Tata Iodized Salt 1 kg,Tata,1 kg,₹28.00,₹30.00,,In Stock,file:///C:/Users/User/.gemini/antigravity/scratch/SKIT-CSE-2023-2027-6/data/raw/html_snapshots/blinkit.html,2026-12-23T04:26:59Z
+1,Blinkit,Tata Tea Premium 250 g,Tata,250 g,₹145.00,₹155.00,,In Stock,file:///C:/Users/User/.gemini/antigravity/scratch/SKIT-CSE-2023-2027-6/data/raw/html_snapshots/blinkit.html,2026-12-23T04:26:59Z
+1,Blinkit,Maggi 2-Minute Masala Noodles 70g,Maggi,70g,₹14.00,₹15.00,,In Stock,file:///C:/Users/User/.gemini/antigravity/scratch/SKIT-CSE-2023-2027-6/data/raw/html_snapshots/blinkit.html,2026-12-23T04:26:59Z
+1,Blinkit,Parle-G Original Gluco Biscuits 250 g,Parle,250 g,₹25.00,₹25.00,,In Stock,file:///C:/Users/User/.gemini/antigravity/scratch/SKIT-CSE-2023-2027-6/data/raw/html_snapshots/blinkit.html,2026-12-23T04:26:59Z
+1,Blinkit,Amul Taaza Toned Milk 500 ml,Amul,,₹35.00,,,In Stock,file:///C:/Users/User/.gemini/antigravity/scratch/SKIT-CSE-2023-2027-6/data/raw/html_snapshots/blinkit.html,2026-12-23T04:26:59Z
+2,Zepto,Amul Taaza Fresh Toned Milk 1 L,Amul,,₹65.00,₹70.00,,Available,file:///C:/Users/User/.gemini/antigravity/scratch/SKIT-CSE-2023-2027-6/data/raw/html_snapshots/zepto.html,2026-12-23T04:26:59Z
+2,Zepto,Aashirvaad Superior MP Atta 5 kg,Aashirvaad,5 kg,₹259.00,₹285.00,,Available,file:///C:/Users/User/.gemini/antigravity/scratch/SKIT-CSE-2023-2027-6/data/raw/html_snapshots/zepto.html,2026-12-23T04:26:59Z
+2,Zepto,Tata Salt Vacuum Evaporated Iodized Salt 1kg,Tata,,₹27.00,₹30.00,,Available,file:///C:/Users/User/.gemini/antigravity/scratch/SKIT-CSE-2023-2027-6/data/raw/html_snapshots/zepto.html,2026-12-23T04:26:59Z
+2,Zepto,Tata Tea 250 grams,Tata,,₹142.00,₹155.00,,Available,file:///C:/Users/User/.gemini/antigravity/scratch/SKIT-CSE-2023-2027-6/data/raw/html_snapshots/zepto.html,2026-12-23T04:26:59Z
+2,Zepto,Maggi 2 Minute Noodles 70 gm,Maggi,70 gm,₹14.00,,,Available,file:///C:/Users/User/.gemini/antigravity/scratch/SKIT-CSE-2023-2027-6/data/raw/html_snapshots/zepto.html,2026-12-23T04:26:59Z
+2,Zepto,Parle G Gluco Biscuits 250g,Parle,,₹24.00,₹25.00,,Available,file:///C:/Users/User/.gemini/antigravity/scratch/SKIT-CSE-2023-2027-6/data/raw/html_snapshots/zepto.html,2026-12-23T04:26:59Z
+3,Instamart,Amul Taaza Milk 1L,Amul,,INR 70.00,,,In Stock,file:///C:/Users/User/.gemini/antigravity/scratch/SKIT-CSE-2023-2027-6/data/raw/html_snapshots/instamart.html,2026-12-23T04:26:59Z
+3,Instamart,Aashirvaad Whole Wheat Atta 5 kgs,Aashirvaad,,₹272.00,,,In Stock,file:///C:/Users/User/.gemini/antigravity/scratch/SKIT-CSE-2023-2027-6/data/raw/html_snapshots/instamart.html,2026-12-23T04:26:59Z
+3,Instamart,Tata Salt 1 kg,Tata,,₹29.00,,,In Stock,file:///C:/Users/User/.gemini/antigravity/scratch/SKIT-CSE-2023-2027-6/data/raw/html_snapshots/instamart.html,2026-12-23T04:26:59Z
+3,Instamart,Tata Premium Tea 250 g,Tata,,₹148.00,,,In Stock,file:///C:/Users/User/.gemini/antigravity/scratch/SKIT-CSE-2023-2027-6/data/raw/html_snapshots/instamart.html,2026-12-23T04:26:59Z
+3,Instamart,Maggi Noodles 70 g,Maggi,,₹15.00,,,In Stock,file:///C:/Users/User/.gemini/antigravity/scratch/SKIT-CSE-2023-2027-6/data/raw/html_snapshots/instamart.html,2026-12-23T04:26:59Z
+3,Instamart,Parle-G Biscuits 250g,Parle,,₹24.00,₹26.00,Save ₹2,In Stock,file:///C:/Users/User/.gemini/antigravity/scratch/SKIT-CSE-2023-2027-6/data/raw/html_snapshots/instamart.html,2026-12-23T04:26:59Z
+4,Flipkart Minutes,Amul Taaza Milk - 1 L,Amul,,₹67.00,,,In Stock,file:///C:/Users/User/.gemini/antigravity/scratch/SKIT-CSE-2023-2027-6/data/raw/html_snapshots/flipkart_minutes.html,2026-12-23T04:26:59Z
+4,Flipkart Minutes,Aashirvaad Atta 5 kg,Aashirvaad,,₹262.00,,,In Stock,file:///C:/Users/User/.gemini/antigravity/scratch/SKIT-CSE-2023-2027-6/data/raw/html_snapshots/flipkart_minutes.html,2026-12-23T04:26:59Z
+4,Flipkart Minutes,Tata Salt 1 kg,Tata,,₹28.00,,,In Stock,file:///C:/Users/User/.gemini/antigravity/scratch/SKIT-CSE-2023-2027-6/data/raw/html_snapshots/flipkart_minutes.html,2026-12-23T04:26:59Z
+4,Flipkart Minutes,Tata Tea 250g,Tata,,₹0.00,,,Out of Stock,file:///C:/Users/User/.gemini/antigravity/scratch/SKIT-CSE-2023-2027-6/data/raw/html_snapshots/flipkart_minutes.html,2026-12-23T04:26:59Z
+4,Flipkart Minutes,Maggi 2-Minute Noodles 70 g,Maggi,,₹14.00,,,In Stock,file:///C:/Users/User/.gemini/antigravity/scratch/SKIT-CSE-2023-2027-6/data/raw/html_snapshots/flipkart_minutes.html,2026-12-23T04:26:59Z
+4,Flipkart Minutes,Parle-G Glucose Biscuits 250g,Parle,,₹26.00,,,In Stock,file:///C:/Users/User/.gemini/antigravity/scratch/SKIT-CSE-2023-2027-6/data/raw/html_snapshots/flipkart_minutes.html,2026-12-23T04:26:59Z

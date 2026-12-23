@@ -45,6 +45,7 @@ from data_pipeline.personalized_recommendations import generate_alternatives_rep
 from data_pipeline.basket_optimizer import AdvancedBasketOptimizer
 from data_pipeline.alert_engine import SmartAlertEngine
 from data_pipeline.chatbot_engine import SmartCartChatbot
+from data_pipeline.scraper import run_scraper
 from validate_dataset import validate_historical_dataset
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
@@ -63,8 +64,25 @@ def run_full_pipeline(export_summary: bool = True) -> Dict[str, Any]:
     }
 
     print("=" * 75)
-    print("SMARTCART AI: EXECUTING END-TO-END DATA, ML & NLP PIPELINE (Ayushi Shukla)")
+    print("SMARTCART AI: EXECUTING END-TO-END DATA, SCRAPER, ML & NLP PIPELINE (Ayushi Shukla)")
     print("=" * 75)
+
+    # Step 0: Storefront HTML Web Scraping & Canonical Extraction
+    print("\n[Step 0/12] Running ethical web scraper across storefront snapshots...")
+    scrape_res = run_scraper(mode="snapshot")
+    scrape_summary = scrape_res["summary"]
+    summary["step_0_web_scraping"] = {
+        "mode": scrape_summary["mode"],
+        "cards_parsed": scrape_summary["total_cards_parsed"],
+        "clean_matched_records": scrape_summary["clean_matched_records"],
+        "rejected_records": scrape_summary["rejected_records"],
+        "match_rate_pct": scrape_summary["match_rate_pct"],
+    }
+    print(
+        f"      Scraped {scrape_summary['total_cards_parsed']} cards -> "
+        f"{scrape_summary['clean_matched_records']} canonical matches, "
+        f"{scrape_summary['rejected_records']} rejected."
+    )
 
     # Step 1: Historical Data Preparation
     print("\n[Step 1/12] Preparing and normalizing historical price dataset...")
