@@ -13,6 +13,7 @@ from data_pipeline.scraper.compliance import (
 from data_pipeline.scraper.fetcher import FetchResult, PoliteHttpFetcher
 from data_pipeline.scraper.health_monitor import ScraperHealthMonitor
 from data_pipeline.scraper.ingestion import ScrapeIngestionBridge
+from data_pipeline.scraper.live_runner import LiveScraperRunner
 from data_pipeline.scraper.parsers import (
     BlinkitParser,
     FlipkartMinutesParser,
@@ -33,6 +34,7 @@ __all__ = [
     "FlipkartMinutesParser",
     "InstamartParser",
     "JsonFeedAdapter",
+    "LiveScraperRunner",
     "PoliteHttpFetcher",
     "RateLimiter",
     "RobotsComplianceChecker",

@@ -27,6 +27,8 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 if str(BASE_DIR) not in sys.path:
     sys.path.insert(0, str(BASE_DIR))
 
+from data_pipeline.data_loader import load_latest_snapshot, load_merged_history
+
 DATA_DIR = BASE_DIR / "data"
 PROCESSED_DIR = DATA_DIR / "processed"
 
@@ -63,25 +65,20 @@ class SmartRecommendationEngine:
         summary_df: Optional[pd.DataFrame] = None,
     ) -> None:
         """Initialize the recommendation engine with datasets or load from disk."""
-        # 1. Historical dataset
+        # 1. Historical dataset (merged historical + newly scraped history)
         if historical_df is not None:
             self.historical_df = historical_df.copy()
-        elif HISTORICAL_CLEAN_CSV.exists():
-            self.historical_df = pd.read_csv(HISTORICAL_CLEAN_CSV)
         else:
-            self.historical_df = pd.DataFrame()
+            self.historical_df = load_merged_history(include_scraped_history=True)
 
-        # 2. Latest price snapshot
+        # 2. Latest price snapshot (prefers freshly scraped snapshot when available)
         if snapshot_df is not None:
             self.snapshot_df = snapshot_df.copy()
-        elif PROCESSED_PRICES_CSV.exists():
-            self.snapshot_df = pd.read_csv(PROCESSED_PRICES_CSV)
-        elif not self.historical_df.empty:
-            # Fall back to latest observations per (product_id, platform_id)
-            sorted_hist = self.historical_df.sort_values("recorded_at")
-            self.snapshot_df = sorted_hist.groupby(["product_id", "platform_id"]).last().reset_index()
+            self.snapshot_source = "custom_dataframe"
         else:
-            self.snapshot_df = pd.DataFrame()
+            snap_df, snap_src = load_latest_snapshot(prefer_scraped=True)
+            self.snapshot_df = snap_df
+            self.snapshot_source = snap_src
 
         # 3. Summary statistics
         if summary_df is not None:

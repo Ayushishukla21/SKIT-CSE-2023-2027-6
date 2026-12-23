@@ -1,9 +1,9 @@
 {
-  "generated_at": "2026-12-23T04:30:59.166425Z",
+  "generated_at": "2026-12-23T04:37:35.953658Z",
   "owner": "Ayushi Shukla (23ESKCS039)",
   "data_source": "DEMO / HISTORICAL DEMO DATA",
   "step_0_web_scraping": {
-    "mode": "snapshot",
+    "mode": "auto",
     "cards_parsed": 25,
     "clean_matched_records": 24,
     "rejected_records": 1,
@@ -33,7 +33,7 @@
     "records": 24
   },
   "step_5_ml_model": {
-    "dataset_rows": 917,
+    "dataset_rows": 940,
     "train_rows": 595,
     "test_rows": 322,
     "best_algorithm": "Random Forest",
@@ -45,11 +45,13 @@
       "folds": 4,
       "cv_mae_mean": 1.6355,
       "cv_r2_mean": 0.9994
-    }
+    },
+    "retrain_status": "RETRAINED",
+    "drift_detected": false
   },
   "step_6_fake_discounts": {
     "total_audited": 23,
-    "fake_discounts_flagged": 8
+    "fake_discounts_flagged": 5
   },
   "step_7_offers": {
     "active_offers_analyzed": 2
@@ -70,5 +72,5 @@
     "sample_queries_verified": 6
   },
   "dataset_validation_passed": true,
-  "total_pipeline_time_sec": 6.72
+  "total_pipeline_time_sec": 3.02
 }

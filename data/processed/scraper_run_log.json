@@ -1,12 +1,12 @@
 {
-  "executed_at": "2026-12-23T04:31:17Z",
+  "executed_at": "2026-12-23T04:37:43Z",
   "mode": "snapshot",
   "data_source_label": "OFFLINE HTML SNAPSHOT DEMO",
   "total_cards_parsed": 25,
   "clean_matched_records": 24,
   "rejected_records": 1,
   "match_rate_pct": 96.0,
-  "elapsed_seconds": 0.1,
+  "elapsed_seconds": 0.099,
   "platforms": {
     "Blinkit": {
       "platform_id": 1,

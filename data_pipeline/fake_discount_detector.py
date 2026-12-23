@@ -26,6 +26,8 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 if str(BASE_DIR) not in sys.path:
     sys.path.insert(0, str(BASE_DIR))
 
+from data_pipeline.data_loader import load_latest_snapshot, load_merged_history
+
 DATA_DIR = BASE_DIR / "data"
 PROCESSED_DIR = DATA_DIR / "processed"
 
@@ -67,20 +69,16 @@ class FakeDiscountDetector:
         """Initialize detector with historical series and current price snapshot."""
         if historical_df is not None:
             self.historical_df = historical_df.copy()
-        elif HISTORICAL_CLEAN_CSV.exists():
-            self.historical_df = pd.read_csv(HISTORICAL_CLEAN_CSV)
         else:
-            self.historical_df = pd.DataFrame()
+            self.historical_df = load_merged_history(include_scraped_history=True)
 
         if snapshot_df is not None:
             self.snapshot_df = snapshot_df.copy()
-        elif PROCESSED_PRICES_CSV.exists():
-            self.snapshot_df = pd.read_csv(PROCESSED_PRICES_CSV)
-        elif not self.historical_df.empty:
-            sorted_hist = self.historical_df.sort_values("recorded_at")
-            self.snapshot_df = sorted_hist.groupby(["product_id", "platform_id"]).last().reset_index()
+            self.snapshot_source = "custom_dataframe"
         else:
-            self.snapshot_df = pd.DataFrame()
+            snap_df, snap_src = load_latest_snapshot(prefer_scraped=True)
+            self.snapshot_df = snap_df
+            self.snapshot_source = snap_src
 
     def _validate_inputs(self, product_id: int, platform_id: int, offered_price: float) -> None:
         """Validate input types and values."""
@@ -202,8 +200,10 @@ class FakeDiscountDetector:
             p_id = int(row["product_id"])
             plat_id = int(row["platform_id"])
             price = float(row["price"])
+            raw_mrp = row.get("mrp")
+            claimed_mrp = float(raw_mrp) if pd.notna(raw_mrp) and float(raw_mrp) > 0 else None
 
-            res = self.verify_discount(p_id, plat_id, price)
+            res = self.verify_discount(p_id, plat_id, price, claimed_mrp=claimed_mrp)
             results.append({
                 "product_id": res["product_id"],
                 "product_name": res["product_name"],

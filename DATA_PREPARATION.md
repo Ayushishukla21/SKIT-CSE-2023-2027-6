@@ -419,6 +419,22 @@ Implements the `ScraperService` component described in SRS Sections 1.3, 3.3, 6.
   - `ScrapeIngestionBridge` performs idempotent, change-only accumulation (`inserted`, `updated`, `unchanged`, `stale`) into `data/processed/scraped_price_history.csv` and emits backend-ready deltas to `data/processed/pending_backend_updates.csv`.
 - **`data_pipeline/scraper/health_monitor.py`:**
   - `ScraperHealthMonitor` audits selector coverage (24 combinations) and detects anomalous price spikes vs historical baselines, exporting `data/processed/scraper_health_report.json`.
+- **`data_pipeline/scraper/live_runner.py` & `data/scraper_targets.json`:**
+  - `LiveScraperRunner` executes declarative platform targets across `auto`, `snapshot`, `live`, and `feed` modes (`python data_pipeline/scraper/live_runner.py --mode auto`).
+
+---
+
+## 25. Unified Feed Loader & Automated Model Retraining (`data_pipeline/data_loader.py`, `model_retrainer.py`)
+
+### Purpose
+Eliminates static-snapshot isolation by connecting scraped outputs directly to all downstream decision modules and ML retraining.
+
+### Capabilities
+- **`data_pipeline/data_loader.py`:**
+  - `load_latest_snapshot()` automatically prioritizes `data/processed/scraped_prices_latest.csv` (carrying real scraped MRPs and selling prices) for `SmartRecommendationEngine`, `FakeDiscountDetector`, `SmartBudgetPlanner`, and `SmartAlertEngine`, falling back safely to curated snapshots with provenance tracking.
+  - `load_merged_history()` combines historical baseline observations with accumulated scraped history (`data/processed/scraped_price_history.csv`), deduplicating by `(product_id, platform_id, recorded_at)`.
+- **`data_pipeline/model_retrainer.py`:**
+  - `ModelRetrainer` evaluates price distribution drift (`check_data_drift()`), runs Champion-Challenger chronological retraining (`retrain_and_version()`), updates `models/price_prediction_model.pkl`, and records version audits in `models/model_versions.json`.
 
 
 

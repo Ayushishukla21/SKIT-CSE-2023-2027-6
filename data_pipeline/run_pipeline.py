@@ -45,7 +45,8 @@ from data_pipeline.personalized_recommendations import generate_alternatives_rep
 from data_pipeline.basket_optimizer import AdvancedBasketOptimizer
 from data_pipeline.alert_engine import SmartAlertEngine
 from data_pipeline.chatbot_engine import SmartCartChatbot
-from data_pipeline.scraper import run_scheduled_scrape_refresh
+from data_pipeline.model_retrainer import ModelRetrainer
+from data_pipeline.scraper import LiveScraperRunner
 from validate_dataset import validate_historical_dataset
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
@@ -67,18 +68,18 @@ def run_full_pipeline(export_summary: bool = True) -> Dict[str, Any]:
     print("SMARTCART AI: EXECUTING END-TO-END DATA, SCRAPER, ML & NLP PIPELINE (Ayushi Shukla)")
     print("=" * 75)
 
-    # Step 0: Storefront HTML Web Scraping, Ingestion Bridge & Health Check
-    print("\n[Step 0/12] Running web scraper, idempotent history ingestion & health monitor...")
-    refresh_res = run_scheduled_scrape_refresh(mode="snapshot")
-    scrape_summary = refresh_res["scrape_summary"]
-    health_report = refresh_res["health_report"]
+    # Step 0: Configurable Storefront Scraping, Ingestion Bridge & Health Check
+    print("\n[Step 0/12] Running configurable scraper targets, ingestion bridge & health monitor...")
+    runner_res = LiveScraperRunner().run(mode="auto", export_files=True)
+    scrape_summary = runner_res["summary"]
+    health_report = runner_res["health"]
     summary["step_0_web_scraping"] = {
-        "mode": scrape_summary["mode"],
+        "mode": scrape_summary["requested_mode"],
         "cards_parsed": scrape_summary["total_cards_parsed"],
         "clean_matched_records": scrape_summary["clean_matched_records"],
         "rejected_records": scrape_summary["rejected_records"],
         "match_rate_pct": scrape_summary["match_rate_pct"],
-        "ingestion_counts": refresh_res["ingestion_counts"],
+        "ingestion_counts": runner_res["ingestion"]["counts"],
         "health_status": health_report["status"],
         "coverage_pct": health_report["coverage_pct"],
     }
@@ -116,21 +117,25 @@ def run_full_pipeline(export_summary: bool = True) -> Dict[str, Any]:
     summary["step_4_analysis"] = {"records": len(analysis_df)}
     print(f"      Analysis generated {len(analysis_df)} platform-product metrics.")
 
-    # Step 5: ML Price Prediction Training
-    print("\n[Step 5/12] Training and evaluating regression models on full feature dataset...")
+    # Step 5: ML Price Prediction Training + Automated Drift / Versioning Check
+    print("\n[Step 5/12] Training & evaluating regression models on full feature dataset + drift check...")
     _, metadata = train_and_save_pipeline()
+    retrainer = ModelRetrainer()
+    retrain_res = retrainer.retrain_and_version(force=False, save_artifacts=True)
     best_algo = metadata.get("best_model", "Unknown")
     best_metrics = metadata.get("models_evaluated", {}).get(best_algo, {})
     summary["step_5_ml_model"] = {
-        "dataset_rows": metadata.get("dataset_rows"),
+        "dataset_rows": retrain_res.get("dataset_rows", metadata.get("dataset_rows")),
         "train_rows": metadata.get("train_rows"),
         "test_rows": metadata.get("test_rows"),
-        "best_algorithm": best_algo,
+        "best_algorithm": retrain_res.get("best_model", best_algo),
         "test_mae": best_metrics.get("mae"),
         "test_rmse": best_metrics.get("rmse"),
         "test_r2": best_metrics.get("r2_score"),
         "overall_mean_mape_pct": metadata.get("overall_mean_mape_pct"),
         "time_series_cv": metadata.get("time_series_cv"),
+        "retrain_status": retrain_res.get("status"),
+        "drift_detected": retrain_res.get("drift_info", {}).get("drift_detected", False),
     }
     print(
         f"      Best ML Model: {best_algo} on {metadata.get('dataset_rows')} rows "

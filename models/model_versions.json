@@ -1,0 +1,52 @@
+[
+  {
+    "version": "v1",
+    "trained_at": "2026-12-23T04:36:37.273905Z",
+    "dataset_rows": 940,
+    "best_model": "Random Forest",
+    "test_mae": 1.5463,
+    "test_r2": 0.9995,
+    "cv_mae_mean": 1.6157,
+    "drift_detected": false
+  },
+  {
+    "version": "v2",
+    "trained_at": "2026-12-23T04:36:50.562991Z",
+    "dataset_rows": 940,
+    "best_model": "Random Forest",
+    "test_mae": 1.5463,
+    "test_r2": 0.9995,
+    "cv_mae_mean": 1.6157,
+    "drift_detected": false
+  },
+  {
+    "version": "v3",
+    "trained_at": "2026-12-23T04:36:53.539694Z",
+    "dataset_rows": 940,
+    "best_model": "Random Forest",
+    "test_mae": 1.5463,
+    "test_r2": 0.9995,
+    "cv_mae_mean": 1.6157,
+    "drift_detected": false
+  },
+  {
+    "version": "v4",
+    "trained_at": "2026-12-23T04:37:38.238794Z",
+    "dataset_rows": 940,
+    "best_model": "Random Forest",
+    "test_mae": 1.5463,
+    "test_r2": 0.9995,
+    "cv_mae_mean": 1.6157,
+    "drift_detected": false
+  },
+  {
+    "version": "v5",
+    "trained_at": "2026-12-23T04:37:40.219328Z",
+    "dataset_rows": 940,
+    "best_model": "Random Forest",
+    "test_mae": 1.5463,
+    "test_r2": 0.9995,
+    "cv_mae_mean": 1.6157,
+    "drift_detected": false
+  }
+]

@@ -11,6 +11,7 @@
 ```text
 data/
 ├── README.md                              # This documentation file
+├── data/scraper_targets.json              # Declarative platform targets & compliance config
 ├── offers.csv                             # Seed promotional offers
 ├── prices.csv                             # Baseline snapshot prices across platforms
 ├── products.csv                           # Canonical product catalog (6 core grocery items)

@@ -1,25 +1,25 @@
 product_id,product_name,brand,category,platform_id,platform,price,mrp,discount_amount,currency,available,recorded_at,quantity,unit,source,match_confidence,name,observed_at
-1,Amul Taaza Milk,Amul,Dairy,1,Blinkit,68.0,72.0,4.0,INR,True,2026-12-23T04:31:17Z,1.0,L,snapshot_html,1.0,Amul Taaza Milk,2026-12-23T04:31:17Z
-1,Amul Taaza Milk,Amul,Dairy,2,Zepto,65.0,70.0,5.0,INR,True,2026-12-23T04:31:17Z,1.0,L,snapshot_html,1.0,Amul Taaza Milk,2026-12-23T04:31:17Z
-1,Amul Taaza Milk,Amul,Dairy,3,Instamart,70.0,,0.0,INR,True,2026-12-23T04:31:17Z,1.0,L,snapshot_html,1.0,Amul Taaza Milk,2026-12-23T04:31:17Z
-1,Amul Taaza Milk,Amul,Dairy,4,Flipkart Minutes,67.0,,0.0,INR,True,2026-12-23T04:31:17Z,1.0,L,snapshot_html,1.0,Amul Taaza Milk,2026-12-23T04:31:17Z
-2,Aashirvaad Atta,Aashirvaad,Staples,1,Blinkit,265.0,275.0,10.0,INR,True,2026-12-23T04:31:17Z,5.0,kg,snapshot_html,1.0,Aashirvaad Atta,2026-12-23T04:31:17Z
-2,Aashirvaad Atta,Aashirvaad,Staples,2,Zepto,259.0,285.0,26.0,INR,True,2026-12-23T04:31:17Z,5.0,kg,snapshot_html,1.0,Aashirvaad Atta,2026-12-23T04:31:17Z
-2,Aashirvaad Atta,Aashirvaad,Staples,3,Instamart,272.0,,0.0,INR,True,2026-12-23T04:31:17Z,5.0,kg,snapshot_html,1.0,Aashirvaad Atta,2026-12-23T04:31:17Z
-2,Aashirvaad Atta,Aashirvaad,Staples,4,Flipkart Minutes,262.0,,0.0,INR,True,2026-12-23T04:31:17Z,5.0,kg,snapshot_html,1.0,Aashirvaad Atta,2026-12-23T04:31:17Z
-3,Tata Salt,Tata,Staples,1,Blinkit,28.0,30.0,2.0,INR,True,2026-12-23T04:31:17Z,1.0,kg,snapshot_html,1.0,Tata Salt,2026-12-23T04:31:17Z
-3,Tata Salt,Tata,Staples,2,Zepto,27.0,30.0,3.0,INR,True,2026-12-23T04:31:17Z,1.0,kg,snapshot_html,1.0,Tata Salt,2026-12-23T04:31:17Z
-3,Tata Salt,Tata,Staples,3,Instamart,29.0,,0.0,INR,True,2026-12-23T04:31:17Z,1.0,kg,snapshot_html,1.0,Tata Salt,2026-12-23T04:31:17Z
-3,Tata Salt,Tata,Staples,4,Flipkart Minutes,28.0,,0.0,INR,True,2026-12-23T04:31:17Z,1.0,kg,snapshot_html,1.0,Tata Salt,2026-12-23T04:31:17Z
-4,Tata Tea,Tata,Beverages,1,Blinkit,145.0,155.0,10.0,INR,True,2026-12-23T04:31:17Z,250.0,g,snapshot_html,1.0,Tata Tea,2026-12-23T04:31:17Z
-4,Tata Tea,Tata,Beverages,2,Zepto,142.0,155.0,13.0,INR,True,2026-12-23T04:31:17Z,250.0,g,snapshot_html,1.0,Tata Tea,2026-12-23T04:31:17Z
-4,Tata Tea,Tata,Beverages,3,Instamart,148.0,,0.0,INR,True,2026-12-23T04:31:17Z,250.0,g,snapshot_html,1.0,Tata Tea,2026-12-23T04:31:17Z
-4,Tata Tea,Tata,Beverages,4,Flipkart Minutes,,,0.0,INR,False,2026-12-23T04:31:17Z,250.0,g,snapshot_html,1.0,Tata Tea,2026-12-23T04:31:17Z
-5,Maggi 2-Minute Noodles,Maggi,Packaged Food,1,Blinkit,14.0,15.0,1.0,INR,True,2026-12-23T04:31:17Z,70.0,g,snapshot_html,1.0,Maggi 2-Minute Noodles,2026-12-23T04:31:17Z
-5,Maggi 2-Minute Noodles,Maggi,Packaged Food,2,Zepto,14.0,,0.0,INR,True,2026-12-23T04:31:17Z,70.0,g,snapshot_html,1.0,Maggi 2-Minute Noodles,2026-12-23T04:31:17Z
-5,Maggi 2-Minute Noodles,Maggi,Packaged Food,3,Instamart,15.0,,0.0,INR,True,2026-12-23T04:31:17Z,70.0,g,snapshot_html,1.0,Maggi 2-Minute Noodles,2026-12-23T04:31:17Z
-5,Maggi 2-Minute Noodles,Maggi,Packaged Food,4,Flipkart Minutes,14.0,,0.0,INR,True,2026-12-23T04:31:17Z,70.0,g,snapshot_html,1.0,Maggi 2-Minute Noodles,2026-12-23T04:31:17Z
-6,Parle-G Biscuits,Parle,Snacks,1,Blinkit,25.0,25.0,0.0,INR,True,2026-12-23T04:31:17Z,250.0,g,snapshot_html,1.0,Parle-G Biscuits,2026-12-23T04:31:17Z
-6,Parle-G Biscuits,Parle,Snacks,2,Zepto,24.0,25.0,1.0,INR,True,2026-12-23T04:31:17Z,250.0,g,snapshot_html,1.0,Parle-G Biscuits,2026-12-23T04:31:17Z
-6,Parle-G Biscuits,Parle,Snacks,3,Instamart,24.0,26.0,2.0,INR,True,2026-12-23T04:31:17Z,250.0,g,snapshot_html,1.0,Parle-G Biscuits,2026-12-23T04:31:17Z
-6,Parle-G Biscuits,Parle,Snacks,4,Flipkart Minutes,26.0,,0.0,INR,True,2026-12-23T04:31:17Z,250.0,g,snapshot_html,1.0,Parle-G Biscuits,2026-12-23T04:31:17Z
+1,Amul Taaza Milk,Amul,Dairy,1,Blinkit,68.0,72.0,4.0,INR,True,2026-12-23T04:37:43Z,1.0,L,snapshot_html,1.0,Amul Taaza Milk,2026-12-23T04:37:43Z
+1,Amul Taaza Milk,Amul,Dairy,2,Zepto,65.0,70.0,5.0,INR,True,2026-12-23T04:37:43Z,1.0,L,snapshot_html,1.0,Amul Taaza Milk,2026-12-23T04:37:43Z
+1,Amul Taaza Milk,Amul,Dairy,3,Instamart,70.0,,0.0,INR,True,2026-12-23T04:37:43Z,1.0,L,snapshot_html,1.0,Amul Taaza Milk,2026-12-23T04:37:43Z
+1,Amul Taaza Milk,Amul,Dairy,4,Flipkart Minutes,67.0,,0.0,INR,True,2026-12-23T04:37:43Z,1.0,L,snapshot_html,1.0,Amul Taaza Milk,2026-12-23T04:37:43Z
+2,Aashirvaad Atta,Aashirvaad,Staples,1,Blinkit,265.0,275.0,10.0,INR,True,2026-12-23T04:37:43Z,5.0,kg,snapshot_html,1.0,Aashirvaad Atta,2026-12-23T04:37:43Z
+2,Aashirvaad Atta,Aashirvaad,Staples,2,Zepto,259.0,285.0,26.0,INR,True,2026-12-23T04:37:43Z,5.0,kg,snapshot_html,1.0,Aashirvaad Atta,2026-12-23T04:37:43Z
+2,Aashirvaad Atta,Aashirvaad,Staples,3,Instamart,272.0,,0.0,INR,True,2026-12-23T04:37:43Z,5.0,kg,snapshot_html,1.0,Aashirvaad Atta,2026-12-23T04:37:43Z
+2,Aashirvaad Atta,Aashirvaad,Staples,4,Flipkart Minutes,262.0,,0.0,INR,True,2026-12-23T04:37:43Z,5.0,kg,snapshot_html,1.0,Aashirvaad Atta,2026-12-23T04:37:43Z
+3,Tata Salt,Tata,Staples,1,Blinkit,28.0,30.0,2.0,INR,True,2026-12-23T04:37:43Z,1.0,kg,snapshot_html,1.0,Tata Salt,2026-12-23T04:37:43Z
+3,Tata Salt,Tata,Staples,2,Zepto,27.0,30.0,3.0,INR,True,2026-12-23T04:37:43Z,1.0,kg,snapshot_html,1.0,Tata Salt,2026-12-23T04:37:43Z
+3,Tata Salt,Tata,Staples,3,Instamart,29.0,,0.0,INR,True,2026-12-23T04:37:43Z,1.0,kg,snapshot_html,1.0,Tata Salt,2026-12-23T04:37:43Z
+3,Tata Salt,Tata,Staples,4,Flipkart Minutes,28.0,,0.0,INR,True,2026-12-23T04:37:43Z,1.0,kg,snapshot_html,1.0,Tata Salt,2026-12-23T04:37:43Z
+4,Tata Tea,Tata,Beverages,1,Blinkit,145.0,155.0,10.0,INR,True,2026-12-23T04:37:43Z,250.0,g,snapshot_html,1.0,Tata Tea,2026-12-23T04:37:43Z
+4,Tata Tea,Tata,Beverages,2,Zepto,142.0,155.0,13.0,INR,True,2026-12-23T04:37:43Z,250.0,g,snapshot_html,1.0,Tata Tea,2026-12-23T04:37:43Z
+4,Tata Tea,Tata,Beverages,3,Instamart,148.0,,0.0,INR,True,2026-12-23T04:37:43Z,250.0,g,snapshot_html,1.0,Tata Tea,2026-12-23T04:37:43Z
+4,Tata Tea,Tata,Beverages,4,Flipkart Minutes,,,0.0,INR,False,2026-12-23T04:37:43Z,250.0,g,snapshot_html,1.0,Tata Tea,2026-12-23T04:37:43Z
+5,Maggi 2-Minute Noodles,Maggi,Packaged Food,1,Blinkit,14.0,15.0,1.0,INR,True,2026-12-23T04:37:43Z,70.0,g,snapshot_html,1.0,Maggi 2-Minute Noodles,2026-12-23T04:37:43Z
+5,Maggi 2-Minute Noodles,Maggi,Packaged Food,2,Zepto,14.0,,0.0,INR,True,2026-12-23T04:37:43Z,70.0,g,snapshot_html,1.0,Maggi 2-Minute Noodles,2026-12-23T04:37:43Z
+5,Maggi 2-Minute Noodles,Maggi,Packaged Food,3,Instamart,15.0,,0.0,INR,True,2026-12-23T04:37:43Z,70.0,g,snapshot_html,1.0,Maggi 2-Minute Noodles,2026-12-23T04:37:43Z
+5,Maggi 2-Minute Noodles,Maggi,Packaged Food,4,Flipkart Minutes,14.0,,0.0,INR,True,2026-12-23T04:37:43Z,70.0,g,snapshot_html,1.0,Maggi 2-Minute Noodles,2026-12-23T04:37:43Z
+6,Parle-G Biscuits,Parle,Snacks,1,Blinkit,25.0,25.0,0.0,INR,True,2026-12-23T04:37:43Z,250.0,g,snapshot_html,1.0,Parle-G Biscuits,2026-12-23T04:37:43Z
+6,Parle-G Biscuits,Parle,Snacks,2,Zepto,24.0,25.0,1.0,INR,True,2026-12-23T04:37:43Z,250.0,g,snapshot_html,1.0,Parle-G Biscuits,2026-12-23T04:37:43Z
+6,Parle-G Biscuits,Parle,Snacks,3,Instamart,24.0,26.0,2.0,INR,True,2026-12-23T04:37:43Z,250.0,g,snapshot_html,1.0,Parle-G Biscuits,2026-12-23T04:37:43Z
+6,Parle-G Biscuits,Parle,Snacks,4,Flipkart Minutes,26.0,,0.0,INR,True,2026-12-23T04:37:43Z,250.0,g,snapshot_html,1.0,Parle-G Biscuits,2026-12-23T04:37:43Z

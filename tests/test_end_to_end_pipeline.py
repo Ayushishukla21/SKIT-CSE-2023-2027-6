@@ -40,7 +40,7 @@ class TestEndToEndPipeline(unittest.TestCase):
         self.assertEqual(summary["step_0_web_scraping"]["coverage_pct"], 100.0)
         self.assertEqual(summary["step_1_data_prep"], "COMPLETED")
         self.assertEqual(summary["step_2_coverage"]["total_records"], 960)
-        self.assertEqual(summary["step_5_ml_model"]["dataset_rows"], 917)
+        self.assertGreaterEqual(summary["step_5_ml_model"]["dataset_rows"], 917)
         self.assertIsNotNone(summary["step_5_ml_model"]["overall_mean_mape_pct"])
         self.assertGreaterEqual(summary["step_5_ml_model"]["time_series_cv"]["folds"], 2)
         self.assertTrue(summary["dataset_validation_passed"])
@@ -52,7 +52,7 @@ class TestEndToEndPipeline(unittest.TestCase):
 
         with open(INSIGHTS_SUMMARY_JSON, "r", encoding="utf-8") as f:
             exported = json.load(f)
-        self.assertEqual(exported["step_5_ml_model"]["dataset_rows"], 917)
+        self.assertGreaterEqual(exported["step_5_ml_model"]["dataset_rows"], 917)
 
 
 if __name__ == "__main__":

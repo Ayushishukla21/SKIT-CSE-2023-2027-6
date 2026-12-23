@@ -1,0 +1,44 @@
+{
+  "schema_version": "1.0",
+  "owner": "Ayushi Shukla (23ESKCS039)",
+  "compliance_policy": {
+    "respect_robots_txt": true,
+    "abort_on_captcha_or_waf": true,
+    "min_crawl_delay_seconds": 1.5,
+    "max_retries": 2
+  },
+  "platforms": {
+    "1": {
+      "name": "Blinkit",
+      "parser_type": "html",
+      "snapshot_path": "data/raw/html_snapshots/blinkit.html",
+      "live_url": null,
+      "authorized_feed_url": null,
+      "enabled": true
+    },
+    "2": {
+      "name": "Zepto",
+      "parser_type": "html",
+      "snapshot_path": "data/raw/html_snapshots/zepto.html",
+      "live_url": null,
+      "authorized_feed_url": null,
+      "enabled": true
+    },
+    "3": {
+      "name": "Instamart",
+      "parser_type": "html",
+      "snapshot_path": "data/raw/html_snapshots/instamart.html",
+      "live_url": null,
+      "authorized_feed_url": null,
+      "enabled": true
+    },
+    "4": {
+      "name": "Flipkart Minutes",
+      "parser_type": "html",
+      "snapshot_path": "data/raw/html_snapshots/flipkart_minutes.html",
+      "live_url": null,
+      "authorized_feed_url": null,
+      "enabled": true
+    }
+  }
+}
