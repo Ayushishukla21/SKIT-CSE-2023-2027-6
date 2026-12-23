@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-23T04:26:52.590987Z",
+  "generated_at": "2026-12-23T04:30:59.166425Z",
   "owner": "Ayushi Shukla (23ESKCS039)",
   "data_source": "DEMO / HISTORICAL DEMO DATA",
   "step_0_web_scraping": {
@@ -7,7 +7,15 @@
     "cards_parsed": 25,
     "clean_matched_records": 24,
     "rejected_records": 1,
-    "match_rate_pct": 96.0
+    "match_rate_pct": 96.0,
+    "ingestion_counts": {
+      "inserted": 0,
+      "updated": 0,
+      "unchanged": 24,
+      "stale": 0
+    },
+    "health_status": "HEALTHY",
+    "coverage_pct": 100.0
   },
   "step_1_data_prep": "COMPLETED",
   "step_2_coverage": {
@@ -62,5 +70,5 @@
     "sample_queries_verified": 6
   },
   "dataset_validation_passed": true,
-  "total_pipeline_time_sec": 2.34
+  "total_pipeline_time_sec": 6.72
 }

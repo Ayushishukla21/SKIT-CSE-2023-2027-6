@@ -21,7 +21,10 @@ data/
 │   └── scraped_listings_raw.csv           # Raw DOM-extracted storefront listings from ScraperService
 └── processed/
     ├── scraped_prices_latest.csv          # Clean canonically matched scraper output (24 records)
+    ├── scraped_price_history.csv          # Idempotent change-only scraped price history log
+    ├── pending_backend_updates.csv        # Clean delta feed ready for price_monitor_service
     ├── scraped_rejected_listings.csv      # Unmatched/invalid scraped cards rejected with reasons
+    ├── scraper_health_report.json         # Selector coverage & price drift anomaly report
     ├── scraper_run_log.json               # Scraper run telemetry & per-platform status log
     ├── historical_prices_clean.csv        # Cleaned, normalized historical dataset (960 rows, 40 days)
     ├── ml_ready_prices.csv                # Backward-looking lag features (prev_price, price_change, calendar)

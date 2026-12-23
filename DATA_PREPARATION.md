@@ -413,6 +413,12 @@ Implements the `ScraperService` component described in SRS Sections 1.3, 3.3, 6.
     - `data/processed/scraped_prices_latest.csv`
     - `data/processed/scraped_rejected_listings.csv`
     - `data/processed/scraper_run_log.json`
+- **`data_pipeline/scraper/adapters.py`:**
+  - `JsonFeedAdapter` for authorized partner/API JSON payloads and `DynamicPlaywrightAdapter` for optional rendered-DOM capture (halting cleanly on missing dependency or anti-bot walls).
+- **`data_pipeline/scraper/ingestion.py` & `scheduled_refresh.py`:**
+  - `ScrapeIngestionBridge` performs idempotent, change-only accumulation (`inserted`, `updated`, `unchanged`, `stale`) into `data/processed/scraped_price_history.csv` and emits backend-ready deltas to `data/processed/pending_backend_updates.csv`.
+- **`data_pipeline/scraper/health_monitor.py`:**
+  - `ScraperHealthMonitor` audits selector coverage (24 combinations) and detects anomalous price spikes vs historical baselines, exporting `data/processed/scraper_health_report.json`.
 
 
 

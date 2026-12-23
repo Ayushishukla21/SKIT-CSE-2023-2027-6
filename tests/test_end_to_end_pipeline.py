@@ -36,6 +36,8 @@ class TestEndToEndPipeline(unittest.TestCase):
         """Verify all pipeline steps (including web scraper) complete cleanly and export unified JSON summary."""
         summary = run_full_pipeline(export_summary=True)
         self.assertEqual(summary["step_0_web_scraping"]["clean_matched_records"], 24)
+        self.assertEqual(summary["step_0_web_scraping"]["health_status"], "HEALTHY")
+        self.assertEqual(summary["step_0_web_scraping"]["coverage_pct"], 100.0)
         self.assertEqual(summary["step_1_data_prep"], "COMPLETED")
         self.assertEqual(summary["step_2_coverage"]["total_records"], 960)
         self.assertEqual(summary["step_5_ml_model"]["dataset_rows"], 917)

@@ -1,0 +1,12 @@
+{
+  "status": "HEALTHY",
+  "observed_combinations": 24,
+  "expected_combinations": 24,
+  "coverage_pct": 100.0,
+  "available_count": 23,
+  "unavailable_count": 1,
+  "missing_pairs": [],
+  "anomalies_count": 0,
+  "anomalies": [],
+  "warnings": []
+}
