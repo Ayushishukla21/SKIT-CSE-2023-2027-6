@@ -122,6 +122,10 @@ def get_prediction(product_id, platform_id=None, days=None):
         raise prediction_unavailable(
             "Price prediction is not available: no current price for this product on this platform"
         )
+    if getattr(model, "requires_real_data", False) and observations[-1].get("source") == "demo":
+        raise prediction_unavailable(
+            "Price prediction is not available for demo-only data"
+        )
     priced = [
         {"recorded_at": o["recorded_at"], "price": o["price"]}
         for o in observations

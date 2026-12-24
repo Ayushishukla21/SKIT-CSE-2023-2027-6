@@ -16,7 +16,15 @@ generic 404.
 
 from flask import Blueprint, jsonify, request
 
-from app.services import comparison_service, history_service, prediction_service, product_service, search_service
+from app.services import (
+    collector_service,
+    comparison_service,
+    history_service,
+    monitoring_scheduler,
+    prediction_service,
+    product_service,
+    search_service,
+)
 from app.utils.validators import (
     validate_basket,
     validate_min_percent,
@@ -95,3 +103,10 @@ def price_drops():
     product_id = validate_product_id(raw_id) if raw_id else None
     min_percent = validate_min_percent(request.args.get("min_percent"))
     return jsonify(history_service.get_price_drops(min_percent, product_id)), 200
+
+
+@products_bp.route("/monitoring/status", methods=["GET"])
+def monitoring_status():
+    status = collector_service.get_monitoring_status()
+    status["scheduler"] = monitoring_scheduler.scheduler.status()
+    return jsonify(status), 200

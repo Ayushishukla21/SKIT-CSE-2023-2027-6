@@ -59,13 +59,18 @@ def get_price_drops(min_percent=5.0, product_id=None):
     try:
         conn = get_connection()
         cursor = conn.cursor(dictionary=True)
-        sql = ("SELECT product_id, platform_id, price, available, recorded_at, source "
-               "FROM price_history")
+        sql = (
+            "SELECT ph.product_id, pr.name AS product_name, ph.platform_id, "
+            "pl.name AS platform, ph.price, ph.available, ph.recorded_at, ph.source "
+            "FROM price_history ph "
+            "JOIN products pr ON pr.id = ph.product_id "
+            "JOIN platforms pl ON pl.id = ph.platform_id"
+        )
         params = []
         if product_id is not None:
-            sql += " WHERE product_id = %s"
+            sql += " WHERE ph.product_id = %s"
             params.append(product_id)
-        cursor.execute(sql + " ORDER BY product_id, platform_id, recorded_at, id", params)
+        cursor.execute(sql + " ORDER BY ph.product_id, ph.platform_id, ph.recorded_at, ph.id", params)
         rows = cursor.fetchall()
         cursor.close()
     except MySQLError:
@@ -86,13 +91,21 @@ def get_price_drops(min_percent=5.0, product_id=None):
         if before["source"] != now["source"]:
             continue
         old, new = decimal_to_money(before["price"]), decimal_to_money(now["price"])
+        if old is None or new is None or old <= 0:
+            continue
         percent = round((old - new) / old * 100, 2)
         if new < old and percent >= min_percent:
             alerts.append({
-                "product_id": pid, "platform_id": platform_id,
-                "previous_price": old, "current_price": new,
-                "drop_amount": round(old - new, 2), "drop_percent": percent,
-                "recorded_at": _format_timestamp(now["recorded_at"]), "source": now["source"],
+                "product_id": pid,
+                "product_name": now.get("product_name"),
+                "platform_id": platform_id,
+                "platform": now.get("platform"),
+                "previous_price": old,
+                "current_price": new,
+                "drop_amount": round(old - new, 2),
+                "drop_percent": percent,
+                "recorded_at": _format_timestamp(now["recorded_at"]),
+                "source": now["source"],
             })
     alerts.sort(key=lambda a: -a["drop_percent"])
     return {"min_percent": min_percent, "alerts": alerts}

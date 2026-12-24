@@ -72,7 +72,8 @@ def test_history_valid_request_shape(client, hp):
     assert data == {
         "product_id": PID,
         "history": [{"platform_id": 1, "price": 68.0, "currency": "INR",
-                     "available": True, "recorded_at": "2026-10-01T10:00:00Z"}],
+                     "available": True, "recorded_at": "2026-10-01T10:00:00Z",
+                     "source": "demo"}],
     }
 
 
