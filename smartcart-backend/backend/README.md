@@ -159,13 +159,25 @@ Demo: `python update_prices.py --demo` (uses a temporary product; shows insert, 
 stale rejection, price change, unavailable, validation error, then the history).
 Tests: `tests/test_history.py` needs MySQL (it creates/removes its own product 9001).
 
-### Price prediction (interface only - no model yet)
+### Price prediction (ML validation & integration)
 
 `GET /api/products/<id>/prediction?platform_id=1-4[&days=n]` validates input, checks the product exists,
-and returns `404 PREDICTION_UNAVAILABLE` because **no trained model is integrated**. No prices are invented.
+and returns `404 PREDICTION_UNAVAILABLE` whenever no validated real-data model is registered or history is insufficient/demo-only. No prices are invented.
 `platform_id` is required; `days` is 1-365. Full behaviour: `docs/API_CONTRACT.md` section 3.6.
 
-To integrate Ayushi's model without touching the route: implement `available_periods` and
-`predict(product_id, platform_id, history, days)` as described at the top of
-`app/services/prediction_service.py`, then call `prediction_service.set_model(model)` once at startup.
-Tests: `tests/test_prediction.py` (the mocked tests need no MySQL).
+`app/services/ml_forecaster.py` and `train_model.py` enforce:
+- Training strictly on genuine non-demo observations (`source IN ('authorized', 'manual')`).
+- Strictly forward targets (`target_recorded_at > recorded_at`) with chronological train/test splits and `TimeSeriesSplit` CV against a naive persistence baseline.
+- Startup loading in `run.py` registers a model only when `trained_on_real_data`, `leakage_checked`, and `validation_passed` are all verified.
+
+### Permitted data collection & automated monitoring
+
+- `app/collectors/` implements platform collectors (`Blinkit`, `Zepto`, `Instamart`, `Flipkart Minutes`) that read **only** configured authorized HTTP feeds (`SMARTCART_<PLATFORM>_FEED_URL`) or authorized local feed files (`SMARTCART_<PLATFORM>_FEED_FILE`), with optional 6-digit `--pincode` support. Private app endpoints and anti-bot checks are never bypassed; unconfigured platforms report `UNAVAILABLE`.
+- `app/services/collector_service.py` normalizes listings, verifies unambiguous catalog matches via `listing_matches`, deduplicates batch records, persists updates via `price_monitor_service`, and tracks per-platform status in `platform_collection_status` and `collection_runs`.
+- `app/services/monitoring_scheduler.py` and `monitor_runner.py` provide periodic automated monitoring (`python monitor_runner.py --once [--pincode 302017]`, `--interval-minutes 30`, `--status`), and `GET /api/monitoring/status` exposes live platform collection status.
+
+### Recommendations, budget planner & price-drop alerts
+
+- `GET /api/products/<id>/recommendations`: returns best platform, potential savings, historical low/average (same-source only), timing advice, and cheaper per-unit alternatives.
+- `GET /api/basket?items=1:2,4:1[&budget=300]`: evaluates complete single-platform totals, split-basket savings, missing product IDs, and budget recovery guidance.
+- `GET /api/alerts/price-drops[?product_id=<id>&min_percent=5]`: returns detected price drops with product and platform names.

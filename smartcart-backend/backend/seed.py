@@ -71,11 +71,62 @@ def seed_products(cursor):
 
 
 def migrate(cursor):
-    """Adds columns introduced after a database was first created (safe to re-run)."""
+    """Adds columns/tables introduced after a database was first created (safe to re-run)."""
     for table in ("prices", "price_history"):
         cursor.execute(f"SHOW COLUMNS FROM {table} LIKE 'source'")
         if not cursor.fetchall():
             cursor.execute(f"ALTER TABLE {table} ADD COLUMN source VARCHAR(20) NOT NULL DEFAULT 'demo'")
+        cursor.execute(f"SHOW COLUMNS FROM {table} LIKE 'pincode'")
+        if not cursor.fetchall():
+            cursor.execute(f"ALTER TABLE {table} ADD COLUMN pincode VARCHAR(6) NULL")
+
+    cursor.execute(
+        """
+        CREATE TABLE IF NOT EXISTS platform_collection_status (
+            platform_id      INT PRIMARY KEY,
+            access_status    VARCHAR(20) NOT NULL DEFAULT 'UNAVAILABLE',
+            last_status      VARCHAR(20) NOT NULL DEFAULT 'unavailable',
+            last_pincode     VARCHAR(6) NULL,
+            last_run_at      DATETIME NULL,
+            last_success_at  DATETIME NULL,
+            last_error       VARCHAR(255) NULL,
+            records_applied  INT NOT NULL DEFAULT 0,
+            CONSTRAINT fk_platform_status_platform
+                FOREIGN KEY (platform_id) REFERENCES platforms (id) ON DELETE CASCADE
+        )
+        """
+    )
+    cursor.execute(
+        """
+        INSERT INTO platform_collection_status (platform_id, access_status, last_status) VALUES
+            (1, 'UNAVAILABLE', 'unavailable'),
+            (2, 'UNAVAILABLE', 'unavailable'),
+            (3, 'UNAVAILABLE', 'unavailable'),
+            (4, 'UNAVAILABLE', 'unavailable')
+        ON DUPLICATE KEY UPDATE platform_id = VALUES(platform_id)
+        """
+    )
+    cursor.execute(
+        """
+        CREATE TABLE IF NOT EXISTS collection_runs (
+            id                INT AUTO_INCREMENT PRIMARY KEY,
+            platform_id       INT NOT NULL,
+            pincode           VARCHAR(6) NULL,
+            source_mode       VARCHAR(20) NOT NULL,
+            status            VARCHAR(20) NOT NULL,
+            records_seen      INT NOT NULL DEFAULT 0,
+            records_applied   INT NOT NULL DEFAULT 0,
+            records_unchanged INT NOT NULL DEFAULT 0,
+            records_rejected  INT NOT NULL DEFAULT 0,
+            error_message     VARCHAR(255) NULL,
+            started_at        DATETIME NOT NULL,
+            finished_at       DATETIME NOT NULL,
+            INDEX idx_collection_runs_platform (platform_id, started_at),
+            CONSTRAINT fk_collection_runs_platform
+                FOREIGN KEY (platform_id) REFERENCES platforms (id) ON DELETE CASCADE
+        )
+        """
+    )
 
 
 def seed_prices(cursor):

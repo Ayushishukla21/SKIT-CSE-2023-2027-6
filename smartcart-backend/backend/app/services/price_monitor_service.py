@@ -53,6 +53,7 @@ _UNITS = {
     "g": ("g", 1), "gm": ("g", 1), "gram": ("g", 1), "grams": ("g", 1),
     "kg": ("g", 1000), "ml": ("ml", 1), "l": ("ml", 1000), "ltr": ("ml", 1000),
     "litre": ("ml", 1000), "liter": ("ml", 1000),
+    "pcs": ("pcs", 1), "pc": ("pcs", 1), "piece": ("pcs", 1), "pieces": ("pcs", 1),
 }
 # Words a listing title may add without changing which product it is. Anything
 # else ("gold", "lite", "combo") is treated as a different variant.
@@ -197,6 +198,16 @@ def listing_matches(product, listing):
     return wanted <= found and not (found - wanted - _FILLER)
 
 
+def normalize_pincode(value):
+    """Validates an optional 6-digit Indian PIN code; blank/None -> None."""
+    if value is None or str(value).strip() == "":
+        return None
+    text = str(value).strip()
+    if not re.fullmatch(r"\d{6}", text):
+        raise invalid_parameter("pincode must be a 6-digit number")
+    return text
+
+
 def validate_record(record, now=None):
     """Validates + normalises one incoming record (no DB access)."""
     if not isinstance(record, dict):
@@ -206,6 +217,7 @@ def validate_record(record, now=None):
     platform_id = normalize_platform_id(record.get("platform_id"))
     available = normalize_available(record.get("available"))
     currency = normalize_currency(record.get("currency"))
+    pincode = normalize_pincode(record.get("pincode"))
     source = str(record.get("source") or "demo").strip().lower()
     if source not in SOURCES:
         raise invalid_parameter("source must be demo, manual or authorized")
@@ -233,6 +245,7 @@ def validate_record(record, now=None):
         "available": available,
         "observed_at": observed_at,
         "source": source,
+        "pincode": pincode,
         "listing": listing,
     }
 
@@ -245,12 +258,19 @@ def _same_price(a, b):
     return Decimal(str(a)).quantize(Decimal("0.01")) == Decimal(str(b)).quantize(Decimal("0.01"))
 
 
-def _log_history(cursor, rec, price, currency, available, recorded_at, source):
-    cursor.execute(
-        "INSERT INTO price_history (product_id, platform_id, price, currency, available, recorded_at, source) "
-        "VALUES (%s, %s, %s, %s, %s, %s, %s)",
-        (rec["product_id"], rec["platform_id"], price, currency, available, recorded_at, source),
-    )
+def _log_history(cursor, rec, price, currency, available, recorded_at, source, pincode=None):
+    if pincode is not None:
+        cursor.execute(
+            "INSERT INTO price_history (product_id, platform_id, price, currency, available, recorded_at, source, pincode) "
+            "VALUES (%s, %s, %s, %s, %s, %s, %s, %s)",
+            (rec["product_id"], rec["platform_id"], price, currency, available, recorded_at, source, pincode),
+        )
+    else:
+        cursor.execute(
+            "INSERT INTO price_history (product_id, platform_id, price, currency, available, recorded_at, source) "
+            "VALUES (%s, %s, %s, %s, %s, %s, %s)",
+            (rec["product_id"], rec["platform_id"], price, currency, available, recorded_at, source),
+        )
 
 
 def _apply(conn, rec):
@@ -275,12 +295,20 @@ def _apply(conn, rec):
         current = cursor.fetchone()
 
         if current is None:
-            cursor.execute(
-                "INSERT INTO prices (product_id, platform_id, price, currency, available, updated_at, source) "
-                "VALUES (%s, %s, %s, %s, %s, %s, %s)",
-                (rec["product_id"], rec["platform_id"], rec["price"], rec["currency"],
-                 rec["available"], rec["observed_at"], rec["source"]),
-            )
+            if rec.get("pincode") is not None:
+                cursor.execute(
+                    "INSERT INTO prices (product_id, platform_id, price, currency, available, updated_at, source, pincode) "
+                    "VALUES (%s, %s, %s, %s, %s, %s, %s, %s)",
+                    (rec["product_id"], rec["platform_id"], rec["price"], rec["currency"],
+                     rec["available"], rec["observed_at"], rec["source"], rec["pincode"]),
+                )
+            else:
+                cursor.execute(
+                    "INSERT INTO prices (product_id, platform_id, price, currency, available, updated_at, source) "
+                    "VALUES (%s, %s, %s, %s, %s, %s, %s)",
+                    (rec["product_id"], rec["platform_id"], rec["price"], rec["currency"],
+                     rec["available"], rec["observed_at"], rec["source"]),
+                )
             status = STATUS_INSERTED
         else:
             stored_at = current["updated_at"]
@@ -300,10 +328,16 @@ def _apply(conn, rec):
             if unchanged:
                 if stored_at is not None and rec["observed_at"] == stored_at:
                     return STATUS_UNCHANGED
-                cursor.execute(
-                    "UPDATE prices SET updated_at = %s WHERE product_id = %s AND platform_id = %s",
-                    (rec["observed_at"], rec["product_id"], rec["platform_id"]),
-                )
+                if rec.get("pincode") is not None:
+                    cursor.execute(
+                        "UPDATE prices SET updated_at = %s, pincode = %s WHERE product_id = %s AND platform_id = %s",
+                        (rec["observed_at"], rec["pincode"], rec["product_id"], rec["platform_id"]),
+                    )
+                else:
+                    cursor.execute(
+                        "UPDATE prices SET updated_at = %s WHERE product_id = %s AND platform_id = %s",
+                        (rec["observed_at"], rec["product_id"], rec["platform_id"]),
+                    )
                 return STATUS_UNCHANGED
             if stored_at == rec["observed_at"] and not real_over_demo:
                 raise invalid_parameter("A different observation already exists at this observed_at")
@@ -315,16 +349,24 @@ def _apply(conn, rec):
             if cursor.fetchone() is None and stored_at is not None and stored_at != rec["observed_at"]:
                 _log_history(cursor, rec, current["price"], current["currency"],
                              current["available"], stored_at, current["source"])
-            cursor.execute(
-                "UPDATE prices SET price = %s, currency = %s, available = %s, updated_at = %s, source = %s "
-                "WHERE product_id = %s AND platform_id = %s",
-                (rec["price"], rec["currency"], rec["available"], rec["observed_at"], rec["source"],
-                 rec["product_id"], rec["platform_id"]),
-            )
+            if rec.get("pincode") is not None:
+                cursor.execute(
+                    "UPDATE prices SET price = %s, currency = %s, available = %s, updated_at = %s, source = %s, pincode = %s "
+                    "WHERE product_id = %s AND platform_id = %s",
+                    (rec["price"], rec["currency"], rec["available"], rec["observed_at"], rec["source"],
+                     rec["pincode"], rec["product_id"], rec["platform_id"]),
+                )
+            else:
+                cursor.execute(
+                    "UPDATE prices SET price = %s, currency = %s, available = %s, updated_at = %s, source = %s "
+                    "WHERE product_id = %s AND platform_id = %s",
+                    (rec["price"], rec["currency"], rec["available"], rec["observed_at"], rec["source"],
+                     rec["product_id"], rec["platform_id"]),
+                )
             status = STATUS_UPDATED
 
         _log_history(cursor, rec, rec["price"], rec["currency"], rec["available"],
-                     rec["observed_at"], rec["source"])
+                     rec["observed_at"], rec["source"], rec.get("pincode"))
         return status
     finally:
         cursor.close()
