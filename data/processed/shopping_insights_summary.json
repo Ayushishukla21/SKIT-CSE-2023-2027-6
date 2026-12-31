@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-23T04:37:35.953658Z",
+  "generated_at": "2026-12-31T04:19:00.447932Z",
   "owner": "Ayushi Shukla (23ESKCS039)",
   "data_source": "DEMO / HISTORICAL DEMO DATA",
   "step_0_web_scraping": {
@@ -72,5 +72,12 @@
     "sample_queries_verified": 6
   },
   "dataset_validation_passed": true,
-  "total_pipeline_time_sec": 3.02
+  "future_horizon_benchmark": {
+    "status": "OK",
+    "best_future_model": "Random Forest",
+    "supervised_pairs": 2360,
+    "naive_baseline_mae": 1.4225
+  },
+  "integration_contract_status": "PASS",
+  "total_pipeline_time_sec": 11.01
 }

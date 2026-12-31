@@ -436,6 +436,23 @@ Eliminates static-snapshot isolation by connecting scraped outputs directly to a
 - **`data_pipeline/model_retrainer.py`:**
   - `ModelRetrainer` evaluates price distribution drift (`check_data_drift()`), runs Champion-Challenger chronological retraining (`retrain_and_version()`), updates `models/price_prediction_model.pkl`, and records version audits in `models/model_versions.json`.
 
+---
+
+## 26. Backend Collector Feeds, Non-Demo Genuine Ingestion & Strict Future-Horizon Benchmark
+
+### Purpose
+Ensures Ayushi's data, scraping, and ML components plug directly into Chahak's `smartcart-backend` collectors/monitors and Abhay's React frontend without modifying a single backend or frontend file.
+
+### New Modules & Contracts
+- **Per-Platform Collector Feed Exporter (`data_pipeline/scraper/collector_feed_exporter.py`):**
+  - Exports `data/processed/feeds/{blinkit,zepto,instamart,flipkart_minutes}_feed.json` formatted for `smartcart-backend/backend/app/collectors/base.py` (`SMARTCART_<PLATFORM>_FEED_FILE`) with `product_id`, `name`, `brand`, `quantity`, `unit`, `price`, `mrp`, `discount_amount`, `available`, `currency`, `observed_at`, `source`, and `pincode` (`302017`).
+- **Genuine Non-Demo Ingestion (`data_pipeline/manual_or_live_ingest.py` & `data/raw/real_observations_template.csv`):**
+  - Accepts real `manual` (observed directly in platform apps) or `authorized` observations, enforces catalog brand/pack matching and non-future UTC timestamps, appends to `data/processed/genuine_price_history.csv` (strictly isolated from demo files), and regenerates backend feeds.
+- **Strict Future-Horizon & Naive Baseline Benchmark (`data_pipeline/genuine_ml_pipeline.py`):**
+  - Builds strictly forward-looking training pairs (`target_recorded_at > recorded_at`) and benchmarks Ridge, Decision Tree, and Random Forest regressors against a Naive Persistence Baseline (`data/processed/future_horizon_benchmark.json`), while enforcing minimum genuine sample checks (`source in ('manual', 'authorized')`) when evaluating production readiness.
+- **Read-Only Contract Verifier (`data_pipeline/integration_contract_check.py`):**
+  - Verifies exported collector feeds and `models/price_prediction_model.pkl` directly against `app.collectors.base` and `app.services.prediction_service`, writing `data/processed/integration_readiness_report.json`.
+
 
 
 

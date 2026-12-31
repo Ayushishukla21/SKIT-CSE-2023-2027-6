@@ -86,7 +86,7 @@ EXTENDED_CATALOG: Dict[int, Dict[str, Any]] = {
     },
     5: {
         "name": "Maggi 2-Minute Noodles",
-        "brand": "Nestle",
+        "brand": "Maggi",
         "category": "Packaged Food",
         "standard_quantity": 70.0,
         "unit": "g",

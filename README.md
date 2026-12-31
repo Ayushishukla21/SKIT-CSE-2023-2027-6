@@ -21,6 +21,9 @@ python data_pipeline/run_pipeline.py
 - **Web Scraper & Storefront Extractor:** `python data_pipeline/scraper/live_runner.py --mode auto`
 - **Scheduled Scrape Refresh, Ingestion & Health Check:** `python data_pipeline/scraper/scheduled_refresh.py`
 - **Automated Drift Check & ML Retraining:** `python data_pipeline/model_retrainer.py`
+- **Genuine Non-Demo Price Ingestion:** `python data_pipeline/manual_or_live_ingest.py --csv data/raw/real_observations_template.csv --source manual --pincode 302017`
+- **Strict Future-Horizon Benchmark:** `python data_pipeline/genuine_ml_pipeline.py`
+- **Backend/Frontend Integration Contract Check:** `python data_pipeline/integration_contract_check.py`
 - **Batch Price Processing:** `python data_pipeline/price_processing.py`
 - **Historical Data Preparation:** `python data_pipeline/prepare_historical_data.py`
 - **ML Price Prediction Model:** `python data_pipeline/price_prediction_model.py` (outputs `models/price_prediction_model.pkl` & `data/processed/ml_model_evaluation_report.csv`)

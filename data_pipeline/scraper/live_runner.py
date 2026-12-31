@@ -27,6 +27,7 @@ if str(BASE_DIR) not in sys.path:
     sys.path.insert(0, str(BASE_DIR))
 
 from data_pipeline.scraper.adapters import JsonFeedAdapter
+from data_pipeline.scraper.collector_feed_exporter import export_collector_feeds
 from data_pipeline.scraper.fetcher import PoliteHttpFetcher
 from data_pipeline.scraper.health_monitor import ScraperHealthMonitor
 from data_pipeline.scraper.ingestion import ScrapeIngestionBridge
@@ -201,6 +202,8 @@ class LiveScraperRunner:
             rejected_df.to_csv(REJECTED_SCRAPED_CSV, index=False)
             with open(SCRAPER_LOG_JSON, "w", encoding="utf-8") as f:
                 json.dump(summary, f, indent=2)
+            if not clean_df.empty:
+                export_collector_feeds(source_df=clean_df, pincode="302017")
 
         ingestion_res = (
             ScrapeIngestionBridge().ingest(scraped_df=clean_df, export_files=export_files)

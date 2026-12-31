@@ -43,7 +43,7 @@ PRODUCT_CATALOG: Dict[int, Dict[str, Any]] = {
     2: {"name": "Aashirvaad Atta", "brand": "Aashirvaad", "category": "Staples", "pack": "5 kg"},
     3: {"name": "Tata Salt", "brand": "Tata", "category": "Staples", "pack": "1 kg"},
     4: {"name": "Tata Tea", "brand": "Tata", "category": "Beverages", "pack": "250 g"},
-    5: {"name": "Maggi 2-Minute Noodles", "brand": "Nestle", "category": "Packaged Food", "pack": "1 pack"},
+    5: {"name": "Maggi 2-Minute Noodles", "brand": "Maggi", "category": "Packaged Food", "pack": "70 g"},
     6: {"name": "Parle-G Biscuits", "brand": "Parle", "category": "Snacks", "pack": "1 pack"},
 }
 

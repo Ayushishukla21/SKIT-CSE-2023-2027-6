@@ -45,6 +45,8 @@ from data_pipeline.personalized_recommendations import generate_alternatives_rep
 from data_pipeline.basket_optimizer import AdvancedBasketOptimizer
 from data_pipeline.alert_engine import SmartAlertEngine
 from data_pipeline.chatbot_engine import SmartCartChatbot
+from data_pipeline.genuine_ml_pipeline import evaluate_future_horizon_models
+from data_pipeline.integration_contract_check import run_integration_contract_check
 from data_pipeline.model_retrainer import ModelRetrainer
 from data_pipeline.scraper import LiveScraperRunner
 from validate_dataset import validate_historical_dataset
@@ -193,6 +195,17 @@ def run_full_pipeline(export_summary: bool = True) -> Dict[str, Any]:
     summary["dataset_validation_passed"] = bool(val_passed)
     if not val_passed:
         logger.warning(f"Dataset validation reported issues: {val_issues}")
+
+    future_eval = evaluate_future_horizon_models(genuine_only=False)
+    summary["future_horizon_benchmark"] = {
+        "status": future_eval.get("status"),
+        "best_future_model": future_eval.get("best_future_model"),
+        "supervised_pairs": future_eval.get("supervised_pairs"),
+        "naive_baseline_mae": future_eval.get("naive_persistence_baseline", {}).get("mae"),
+    }
+
+    contract_report = run_integration_contract_check()
+    summary["integration_contract_status"] = contract_report["overall_status"]
 
     elapsed = round(time.time() - start_time, 2)
     summary["total_pipeline_time_sec"] = elapsed

@@ -23,7 +23,11 @@ data/
 └── processed/
     ├── scraped_prices_latest.csv          # Clean canonically matched scraper output (24 records)
     ├── scraped_price_history.csv          # Idempotent change-only scraped price history log
+    ├── genuine_price_history.csv          # Non-demo (manual / authorized) validated history
     ├── pending_backend_updates.csv        # Clean delta feed ready for price_monitor_service
+    ├── feeds/                             # Per-platform JSON feeds for backend PlatformCollector
+    ├── integration_readiness_report.json  # Verified backend/frontend contract check summary
+    ├── future_horizon_benchmark.json      # Strict future-target ML vs Naive baseline report
     ├── scraped_rejected_listings.csv      # Unmatched/invalid scraped cards rejected with reasons
     ├── scraper_health_report.json         # Selector coverage & price drift anomaly report
     ├── scraper_run_log.json               # Scraper run telemetry & per-platform status log

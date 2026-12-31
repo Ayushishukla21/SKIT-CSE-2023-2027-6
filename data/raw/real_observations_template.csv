@@ -1,0 +1,3 @@
+product_id,platform_id,name,brand,quantity,unit,price,available,currency,observed_at,source,pincode
+1,1,Amul Taaza Milk,Amul,1,L,68.00,true,INR,2026-12-31T09:00:00Z,manual,302017
+2,2,Aashirvaad Atta,Aashirvaad,5,kg,259.00,true,INR,2026-12-31T09:00:00Z,manual,302017

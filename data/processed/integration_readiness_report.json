@@ -1,0 +1,33 @@
+{
+  "overall_status": "PASS",
+  "catalog_products_count": 6,
+  "collector_feeds": {
+    "blinkit_feed.json": {
+      "status": "PASS",
+      "items": 6,
+      "matched": 6,
+      "errors": []
+    },
+    "zepto_feed.json": {
+      "status": "PASS",
+      "items": 6,
+      "matched": 6,
+      "errors": []
+    },
+    "instamart_feed.json": {
+      "status": "PASS",
+      "items": 6,
+      "matched": 6,
+      "errors": []
+    },
+    "flipkart_minutes_feed.json": {
+      "status": "PASS",
+      "items": 6,
+      "matched": 6,
+      "errors": []
+    }
+  },
+  "prediction_service_compatible": true,
+  "backend_files_modified": 0,
+  "frontend_files_modified": 0
+}

@@ -44,6 +44,8 @@ class TestEndToEndPipeline(unittest.TestCase):
         self.assertIsNotNone(summary["step_5_ml_model"]["overall_mean_mape_pct"])
         self.assertGreaterEqual(summary["step_5_ml_model"]["time_series_cv"]["folds"], 2)
         self.assertTrue(summary["dataset_validation_passed"])
+        self.assertEqual(summary["integration_contract_status"], "PASS")
+        self.assertEqual(summary["future_horizon_benchmark"]["status"], "OK")
         self.assertTrue(EVALUATION_REPORT_CSV.exists())
         self.assertGreaterEqual(summary["step_7_offers"]["active_offers_analyzed"], 2)
         self.assertEqual(summary["step_8_recommendations"]["products_recommended"], 6)

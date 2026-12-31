@@ -43,8 +43,8 @@ PRODUCT_CATALOG: Dict[int, Dict[str, Any]] = {
     2: {"name": "Aashirvaad Atta", "brand": "Aashirvaad", "category": "Staples", "quantity": 5, "unit": "kg"},
     3: {"name": "Tata Salt", "brand": "Tata", "category": "Staples", "quantity": 1, "unit": "kg"},
     4: {"name": "Tata Tea", "brand": "Tata", "category": "Beverages", "quantity": 250, "unit": "g"},
-    5: {"name": "Maggi 2-Minute Noodles", "brand": "Nestle", "category": "Packaged Food", "quantity": 1, "unit": "pack"},
-    6: {"name": "Parle-G Biscuits", "brand": "Parle", "category": "Snacks", "quantity": 1, "unit": "pack"},
+    5: {"name": "Maggi 2-Minute Noodles", "brand": "Maggi", "category": "Packaged Food", "quantity": 70, "unit": "g"},
+    6: {"name": "Parle-G Biscuits", "brand": "Parle", "category": "Snacks", "quantity": 250, "unit": "g"},
 }
 
 PLATFORM_CATALOG: Dict[int, str] = {
